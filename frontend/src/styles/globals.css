@@ -1820,3 +1820,37 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .pva *, .pva-body { transition: none !important; animation: none !important; }
 }
+
+/* ── SERVICIOS · ORQUESTACIÓN WFBUILDER EN EL HUB DE INTEGRACIONES ── */
+.svo-layer { pointer-events: none; }
+/* Anillo fino alrededor del hub: puntos que giran lento + un arco de barrido */
+.svo-ring, .svo-sweep { fill: none; transform-box: view-box; transform-origin: 250px 250px; animation-play-state: paused; }
+.svo-ring { stroke: rgba(113,177,54,0.55); stroke-width: 1.2; stroke-dasharray: 2 5; animation: svoSpin 36s linear infinite paused; }
+.svo-sweep { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 52 426; opacity: 0.9; animation: svoSpin 9s linear infinite paused; }
+@keyframes svoSpin { to { transform: rotate(360deg); } }
+/* Pulsos con estela (mismo lenguaje que el recorrido del showcase): salen del anillo, llegan al sistema y vuelven, escalonados */
+.svo-pulse { opacity: 0; animation: 4.2s ease-in-out infinite both paused; animation-delay: calc(var(--i, 0) * 0.7s); }
+.svo-pulse.out { animation-name: svoOut; }
+.svo-pulse.back { animation-name: svoBack; }
+@keyframes svoOut { 0% { opacity: 0; transform: translateX(0); } 6% { opacity: 1; } 36% { opacity: 1; transform: translateX(52px); } 42%, 100% { opacity: 0; transform: translateX(52px); } }
+@keyframes svoBack { 0%, 48% { opacity: 0; transform: translateX(52px); } 54% { opacity: 1; } 84% { opacity: 1; transform: translateX(0); } 90%, 100% { opacity: 0; transform: translateX(0); } }
+.svo-layer.on .svo-ring, .svo-layer.on .svo-sweep, .svo-layer.on .svo-pulse { animation-play-state: running; } /* solo en pantalla */
+.svo-dot { fill: #fff; }
+.svo-halo { fill: var(--accent); opacity: 0.35; }
+.svo-stop { stop-color: var(--accent); }
+/* Píldora sobre el anillo (borde superior del anillo: y = 174 de 500 → 34,8 %) */
+.svo-pill { position: absolute; left: 50%; top: 34.8%; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 9px; border-radius: 999px; background: var(--primary); border: 1px solid rgba(113,177,54,0.55); box-shadow: 0 4px 24px rgba(0,0,0,0.25); color: #fff; font-family: var(--font-body); font-size: 11px; font-weight: 600; line-height: 1.3; white-space: nowrap; text-decoration: none; transform: translate(-50%, -50%); transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.svo-pill::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); } /* zona táctil de 44 px sin cambiar el aspecto */
+.svo-pill svg { width: 13px; height: 13px; flex-shrink: 0; fill: var(--accent); stroke: var(--accent); stroke-width: 1; stroke-linejoin: round; }
+.svo-pill:hover { transform: translate(-50%, -50%) scale(1.05); border-color: var(--accent); box-shadow: 0 0 0 3px rgba(113,177,54,0.18), 0 4px 24px rgba(0,0,0,0.25); }
+.svo-pill:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .svo-pill { gap: 0; padding: 3px 9px; font-size: 10px; }
+  .svo-pill svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svo-ring, .svo-sweep { animation: none; }   /* anillo estático y visible */
+  .svo-pulse { display: none; }
+  .svo-pill { transition: none; }
+  .svo-pill:hover { transform: translate(-50%, -50%); }
+}

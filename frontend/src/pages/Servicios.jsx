@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Head } from 'vite-react-ssg';
 import { Image, Link } from '@/lib/next-compat';
+import { Link as RouterLink } from 'react-router-dom';
 import { useLang } from '@/context/LanguageContext';
 
 export default function ServiciosClient() {
@@ -9,6 +10,9 @@ export default function ServiciosClient() {
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState('');
   const ctaRef = useRef(null);
+  // Capa de orquestación del hub de Integraciones: anima solo mientras está en pantalla.
+  const orqRef = useRef(null);
+  const [orqOn, setOrqOn] = useState(false);
 
   const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -32,6 +36,15 @@ export default function ServiciosClient() {
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const el = orqRef.current;
+    if (!el) return undefined;
+    if (!('IntersectionObserver' in window)) { setOrqOn(true); return undefined; }
+    const io = new IntersectionObserver(([entry]) => setOrqOn(entry.isIntersecting), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -274,6 +287,31 @@ export default function ServiciosClient() {
               <line className="hub-line" x1="250" y1="250" x2="250" y2="422"/>
               <line className="hub-line" x1="250" y1="250" x2="99" y2="337"/>
               <line className="hub-line" x1="250" y1="250" x2="99" y2="163"/>
+              {/* Capa de orquestación WFBuilder: anillo que gira y pulsos que salen del anillo, llegan a cada sistema y vuelven */}
+              <g className={`svo-layer${orqOn ? ' on' : ''}`} ref={orqRef} aria-hidden="true">
+                <defs>
+                  <linearGradient id="svoTrailOut" x1="0" y1="0" x2="1" y2="0"><stop offset="0" className="svo-stop" stopOpacity="0" /><stop offset="1" className="svo-stop" stopOpacity="0.9" /></linearGradient>
+                  <linearGradient id="svoTrailBack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" className="svo-stop" stopOpacity="0.9" /><stop offset="1" className="svo-stop" stopOpacity="0" /></linearGradient>
+                </defs>
+                <circle className="svo-ring" cx="250" cy="250" r="76" />
+                <circle className="svo-sweep" cx="250" cy="250" r="76" />
+                {[-90, -29.94, 29.94, 90, 150.06, -150.06].map((angle, i) => (
+                  <g key={angle} transform={`rotate(${angle} 250 250)`}>
+                    <g transform="translate(328 250)">
+                      <g className="svo-pulse out" style={{ '--i': i }}>
+                        <rect x="-28" y="-1.25" width="28" height="2.5" rx="1.25" fill="url(#svoTrailOut)" />
+                        <circle className="svo-halo" r="7" />
+                        <circle className="svo-dot" r="3.2" />
+                      </g>
+                      <g className="svo-pulse back" style={{ '--i': i }}>
+                        <rect x="0" y="-1.25" width="28" height="2.5" rx="1.25" fill="url(#svoTrailBack)" />
+                        <circle className="svo-halo" r="7" />
+                        <circle className="svo-dot" r="3.2" />
+                      </g>
+                    </g>
+                  </g>
+                ))}
+              </g>
               <circle cx="250" cy="72" r="42" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5"/>
               <text x="250" y="68" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">OIC</text>
               <text x="250" y="82" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="9" fontFamily="Inter, sans-serif">Oracle</text>
@@ -299,6 +337,10 @@ export default function ServiciosClient() {
               <text x="250" y="244" textAnchor="middle" fill="#fff" fontSize="16" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">FSM</text>
               <text x="250" y="262" textAnchor="middle" fill="rgba(255,255,255,0.75)" fontSize="9" fontFamily="Inter, sans-serif">Hub central</text>
             </svg>
+            <RouterLink to="/productos/workflow-builder" className="svo-pill">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z" /><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z" /></svg>
+              <span>{tr('Orquestado por WFBuilder', 'Orchestrated by WFBuilder')}</span>
+            </RouterLink>
           </div>
           <div className="int-cards">
             {[
@@ -681,7 +723,7 @@ export default function ServiciosClient() {
                 <p>{tr('Desarrollamos plugins, integraciones y aplicaciones a medida sobre OFSC y Zinier cuando las capacidades nativas no son suficientes.', 'We develop custom plugins, integrations, and applications on OFSC and Zinier when native capabilities are not enough.')}</p>
               </div>
               <p className="fade-up d1" style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--text-muted)', lineHeight: '1.7', marginBottom: '32px' }}>
-                {tr('Nuestros productos propios son el mejor ejemplo de nuestra capacidad de desarrollo. FSMTool y Workflow Builder nacieron de necesidades reales de nuestros clientes que ninguna herramienta del mercado resolvía.', 'Our own products are the best example of our development capability. FSMTool and Workflow Builder were born from real customer needs that no tool on the market was solving.')}
+                {tr('Nuestros productos propios son el mejor ejemplo de nuestra capacidad de desarrollo. FSMTool y WFBuilder nacieron de necesidades reales de nuestros clientes que ninguna herramienta del mercado resolvía.', 'Our own products are the best example of our development capability. FSMTool and WFBuilder were born from real customer needs that no tool on the market was solving.')}
               </p>
               <a href="#contacto" className="btn-primary fade-up d2" style={{ width: 'fit-content', display: 'inline-flex' }} onClick={(e) => { e.preventDefault(); scrollTo('contacto'); }}>{tr('Hablar sobre tu proyecto →', 'Talk about your project →')}</a>
             </div>
@@ -693,10 +735,10 @@ export default function ServiciosClient() {
                 <Link href="/productos/fsmtool" className="product-showcase-link">{tr('Ver FSMTool →', 'View FSMTool →')}</Link>
               </div>
               <div className="product-showcase-card fade-up d2">
-                <div className="product-showcase-tag">{tr('Solución propia · OFSC', 'Proprietary Solution · OFSC')}</div>
-                <div className="product-showcase-name">Workflow Builder</div>
-                <div className="product-showcase-desc">{tr('Constructor visual de flujos de trabajo para Oracle Field Service Cloud. Diseñá, testeá y publicá procesos complejos sin escribir una línea de código.', 'Visual workflow builder for Oracle Field Service Cloud. Design, test, and publish complex processes without writing a single line of code.')}</div>
-                <Link href="/productos/workflow-builder" className="product-showcase-link">{tr('Ver Workflow Builder →', 'View Workflow Builder →')}</Link>
+                <div className="product-showcase-tag">{tr('Solución propia · Orquestación', 'Proprietary Solution · Orchestration')}</div>
+                <div className="product-showcase-name">WFBuilder</div>
+                <div className="product-showcase-desc">{tr('Constructor visual de flujos de trabajo que funciona con Oracle Field Service Cloud y se integra con el resto de tus sistemas. Diseñá, testeá y publicá procesos complejos sin escribir una línea de código.', 'Visual workflow builder that works with Oracle Field Service Cloud and integrates with the rest of your systems. Design, test, and publish complex processes without writing a single line of code.')}</div>
+                <Link href="/productos/workflow-builder" className="product-showcase-link">{tr('Ver WFBuilder →', 'View WFBuilder →')}</Link>
               </div>
             </div>
           </div>

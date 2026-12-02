@@ -18,6 +18,7 @@ const ICONS = {
   exec: <><circle cx="12" cy="12" r="9" /><polygon points="10 8 16 12 10 16" /></>,
   upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></>,
   user: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>,
+  users: <><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
   settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>,
   sparkles: <><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z" /><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z" /></>,
   search: <><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></>,
@@ -54,6 +55,8 @@ const ICONS = {
   send: <><line x1="5" y1="12" x2="19" y2="12" /><polyline points="13 6 19 12 13 18" /></>,
   stop: <rect x="7" y="7" width="10" height="10" rx="1.5" />,
   check: <polyline points="5 12 10 17 19 8" />,
+  alert: <><circle cx="12" cy="12" r="9" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></>,
+  inbox: <><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></>,
 };
 const Icon = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[n]}</svg>;
 
@@ -137,6 +140,19 @@ const SCENARIOS = [
     reply: L('Listo. Creé el agente «Aviso de reprogramación»: escucha cuando una actividad se mueve en OFS y le envía un WhatsApp al técnico asignado.', 'Done. I created the «Reschedule alert» agent: it listens for activities moved in OFS and sends a WhatsApp to the assigned technician.'),
     agent: { ini: 'AR', icons: ['bell', 'channel', 'db'], name: L('Aviso de reprogramación', 'Reschedule alert'), desc: L('Escucha actividades movidas en OFS y avisa al técnico por WhatsApp.', 'Listens for moved activities in OFS and alerts the technician on WhatsApp.') },
     events: [{ fail: false, text: L('Actividad reprogramada · WhatsApp enviado', 'Activity rescheduled · WhatsApp sent') }],
+    journey: {
+      dest: 'phone',
+      title: L('Así le llega al técnico', 'How the technician gets it'),
+      caption: L('Del evento al técnico en', 'From event to technician in'),
+      times: [0, 0.3, 1.1, 2.4],
+      stages: [
+        { label: L('Origen', 'Source'), icon: 'clock', title: L('Actividad ACT-4821 reprogramada', 'Activity ACT-4821 rescheduled'), sub: L('Evento OFS · 10:00 → 15:30', 'OFS event · 10:00 AM → 3:30 PM') },
+        { label: L('WFBuilder', 'WFBuilder'), title: L('Agente «Aviso de reprogramación»', '«Reschedule alert» agent'), idle: L('Escuchando eventos…', 'Listening for events…'), busy: L('Prepara el aviso con la nueva hora…', 'Preparing the alert with the new time…'), done: L('Aviso listo para el técnico', 'Alert ready for the technician') },
+        { label: L('Acción', 'Action'), icon: 'channel', title: L('Envía un WhatsApp', 'Sends a WhatsApp'), sub: L('Al técnico asignado', 'To the assigned technician') },
+        { label: L('Técnico', 'Technician'), icon: 'user' },
+      ],
+      result: L('el técnico Carlos R. recibe el WhatsApp «Hola Carlos, tu actividad ACT-4821 se reprogramó para hoy a las 15:30»', 'technician Carlos R. receives the WhatsApp «Hi Carlos, your activity ACT-4821 was rescheduled to today at 3:30 PM»'),
+    },
   },
   {
     view: 'agents',
@@ -149,6 +165,19 @@ const SCENARIOS = [
       { fail: true, text: L('Falla detectada en «Asignar técnico»', 'Failure detected in «Assign technician»') },
       { fail: false, text: L('Equipo avisado en Teams', 'Team alerted on Teams') },
     ],
+    journey: {
+      dest: 'team',
+      title: L('Así se entera tu equipo', 'How your team finds out'),
+      caption: L('De la falla al equipo en', 'From failure to team in'),
+      times: [0, 0.4, 1.9, 2.6],
+      stages: [
+        { label: L('Origen', 'Source'), icon: 'alert', fail: true, title: L('Falla en «Asignar técnico»', 'Failure in «Assign technician»'), sub: L('Workflow · error 504', 'Workflow · error 504') },
+        { label: L('WFBuilder', 'WFBuilder'), title: L('Agente «Vigía de workflows»', '«Workflow watcher» agent'), idle: L('Vigilando ejecuciones…', 'Watching executions…'), busy: L('Diagnosticando el error…', 'Diagnosing the error…'), done: L('Causa: timeout de la API (504)', 'Cause: API timeout (504)') },
+        { label: L('Acción', 'Action'), icon: 'collab', title: L('Publica la alerta en Teams', 'Posts the alert on Teams'), sub: L('Con la causa y una sugerencia', 'With the cause and a suggestion') },
+        { label: L('Equipo', 'Team'), icon: 'users' },
+      ],
+      result: L('el equipo recibe la alerta en #operaciones-campo con la causa (timeout de la API, 504), la ejecución #a1e418 y la sugerencia de reintentar en 5 min', 'the team receives the alert in #field-operations with the cause (API timeout, 504), execution #a1e418 and a suggestion to retry in 5 min'),
+    },
   },
   {
     view: 'editor',
@@ -156,7 +185,27 @@ const SCENARIOS = [
     desc: L('El asistente arma el workflow que ajusta la duración según el tipo de actividad.', 'The assistant builds the workflow that adjusts duration by activity type.'),
     phrase: L('Cada mañana, ajusta la duración de las actividades según su tipo: instalación 90 min, reparación 60 min y el resto 45 min', 'Every morning, adjust activity duration by type: installation 90 min, repair 60 min and the rest 45 min'),
     reply: L('Armé el workflow: un switch por tipo de actividad y una actualización de duración para cada caso.', 'I built the workflow: a switch by activity type and a duration update for each case.'),
+    journey: {
+      dest: 'acts',
+      title: L('Así se actualizan tus actividades', 'How your activities get updated'),
+      caption: L('3 actividades actualizadas en', '3 activities updated in'),
+      times: [0, 0.2, 0.9, 1.8],
+      stages: [
+        { label: L('Origen', 'Source'), icon: 'inbox', title: L('3 actividades nuevas', '3 new activities'), sub: L('Programado · 6:00', 'Scheduled · 6:00') },
+        { label: L('WFBuilder', 'WFBuilder'), title: L('Workflow «Ajustar duración»', '«Adjust duration» workflow'), idle: L('Vigente · v1', 'Live · v1'), busy: L('Clasificando por tipo…', 'Sorting by type…'), done: L('Switch: 3 ramas', 'Switch: 3 branches') },
+        { label: L('Acción', 'Action'), icon: 'plug', title: L('OFS Core · Actualizar actividad', 'OFS Core · Update activity'), sub: L('×3 · 90, 60 y 45 min', '×3 · 90, 60 and 45 min') },
+        { label: L('Actividades', 'Activities'), icon: 'layers' },
+      ],
+      result: L('las actividades quedan con 90 min (instalación), 60 min (reparación) y 45 min (inspección)', 'the activities end up with 90 min (installation), 60 min (repair) and 45 min (inspection)'),
+    },
   },
+];
+
+// Lista de actividades del recorrido del escenario 3.
+const ACTS = [
+  { type: L('Instalación', 'Installation'), id: 'ACT-1042', dur: 90 },
+  { type: L('Reparación', 'Repair'), id: 'ACT-1043', dur: 60 },
+  { type: L('Inspección', 'Inspection'), id: 'ACT-1044', dur: 45 },
 ];
 
 // ── Línea de tiempo (ms), independiente del idioma ──────────
@@ -165,6 +214,18 @@ const RCH = 15;  // escritura de la respuesta, por letra
 const POP_SHOW = 2000; // tiempo visible de cada notificación
 const NODE_GAP = 450;
 const HOLD = 2000;
+// Segundo acto: recorrido del evento (ms relativos a su inicio). El ritmo es
+// cómodo de leer; la velocidad real la muestran el cronómetro y las marcas de hora.
+const JV = {
+  lit: [600, 1800, 3700, 4900],                  // cada etapa se enciende al llegar el pulso
+  seg: [[800, 1800], [2800, 3700], [4000, 4900]], // tramos que recorre el pulso
+  done2: 2600,                                    // WFBuilder termina de actuar
+  react: 300,                                     // el receptor reacciona tras encenderse
+  count: 200, countGap: 250, countDur: 700,       // contadores de duración (escenario 3)
+  caption: 6300,
+  end: 6800,
+};
+const JOURNEY_READ = 1200; // tiempo para leer el resultado antes de la pausa
 const maxLen = (pair) => Math.max(pair[0].length, pair[1].length);
 
 function buildTimeline(sc) {
@@ -178,13 +239,14 @@ function buildTimeline(sc) {
     tl.active = cur + 700;
     tl.avatar = tl.active + 400;
     tl.events = sc.events.map((_, i) => tl.avatar + 700 + i * (POP_SHOW + 200));
-    cur = tl.events[tl.events.length - 1] + POP_SHOW;
+    // El recorrido empieza cuando se va la última notificación.
+    tl.journey = tl.events[tl.events.length - 1] + POP_SHOW + 200;
   } else {
     tl.nodes = cur;
     tl.pill = cur + (EDITOR_NODES.length - 1) * NODE_GAP + 600;
-    cur = tl.pill;
+    tl.journey = tl.pill + 1000;
   }
-  tl.dur = Math.min(13000, Math.max(11000, cur + (sc.view === 'agents' ? 400 : 1500)));
+  tl.dur = tl.journey + JV.end + JOURNEY_READ;
   return tl;
 }
 const TIMELINES = SCENARIOS.map(buildTimeline);
@@ -341,6 +403,138 @@ export default function WfbuilderShowcase() {
   const statusText = tr('Orquestación lista · Pendiente de aprobación', 'Orchestration ready · Pending approval');
   const isAgents = sc.view === 'agents';
 
+  // ── Segundo acto: recorrido del evento ─────────────────────
+  const j = sc.journey;
+  const jt = t - tl.journey;
+  const jAt = (ms) => jt >= ms;
+  const jProg = (a, b) => clamp((jt - a) / (b - a), 0, 1);
+  const inJourney = jAt(0);
+  const fmt = (x) => (lang === 'en' ? x.toFixed(1) : x.toFixed(1).replace('.', ','));
+  const total = j.times[j.times.length - 1];
+  const segs = JV.seg.map(([a, b]) => jProg(a, b));
+  const pulse = segs.reduce((acc, v) => acc + v, 0) / segs.length;
+  const movingSeg = segs.findIndex((v) => v > 0 && v < 1);
+  const lit = JV.lit.map((ms) => jAt(ms));
+  const complete = lit[lit.length - 1];
+  // Cronómetro: interpola el tiempo real entre las marcas de cada etapa.
+  let chrono = 0;
+  JV.lit.forEach((ms, i) => {
+    if (i < JV.lit.length - 1 && jt >= ms) chrono = j.times[i] + (j.times[i + 1] - j.times[i]) * jProg(ms, JV.lit[i + 1]);
+  });
+  if (complete) chrono = total;
+  const core = j.stages[1];
+  const coreStatus = !lit[1] ? core.idle : jAt(JV.done2) ? core.done : core.busy;
+  const reactAt = JV.lit[3] + JV.react;
+  let actor;
+  if (j.dest === 'phone') {
+    actor = (
+      <div className={`wfbs-phone${lit[3] ? ' buzz' : ''}`}>
+        <div className="wfbs-phone-screen">
+          <div className="wfbs-phone-head">
+            <span className="wfbs-chat-ico"><Icon n="channel" /></span>
+            <span className="wfbs-who"><strong>WhatsApp</strong><small>{tr('Carlos R. · Técnico', 'Carlos R. · Technician')}</small></span>
+          </div>
+          <div className="wfbs-phone-body">
+            <div className={`wfbs-phone-msg${pendingCls(jAt(reactAt))}`}>
+              {tr('Hola Carlos, tu actividad ACT-4821 se reprogramó para hoy a las 15:30.', 'Hi Carlos, your activity ACT-4821 was rescheduled to today at 3:30 PM.')}
+              <span className="wfbs-phone-time">06:46 ✓✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  } else if (j.dest === 'team') {
+    actor = (
+      <div className="wfbs-team">
+        <div className="wfbs-team-head">
+          <span className="wfbs-chat-ico team"><Icon n="collab" /></span>
+          <span className="wfbs-who"><strong>Teams</strong><small>{tr('# operaciones-campo', '# field-operations')}</small></span>
+        </div>
+        <div className="wfbs-team-old">
+          <span className="wfbs-ini sm">DS</span>
+          <div className="wfbs-team-text">
+            <div className="wfbs-team-from"><strong>{tr('Despacho', 'Dispatch')}</strong><small>06:30</small></div>
+            <p>{tr('Turno de la mañana iniciado.', 'Morning shift started.')}</p>
+          </div>
+        </div>
+        <div className={`wfbs-team-msg${pendingCls(jAt(reactAt))}`}>
+          <span className="wfbs-ini sm">VW</span>
+          <div className="wfbs-team-text">
+            <div className="wfbs-team-from"><strong>{tr('Vigía de workflows', 'Workflow watcher')}</strong><small>06:46</small></div>
+            <div className="wfbs-team-alert">{tr('Falla en «Asignar técnico»', 'Failure in «Assign technician»')}</div>
+            <ul>
+              <li>{tr('Causa: timeout de la API (504)', 'Cause: API timeout (504)')}</li>
+              <li>{tr('Ejecución #a1e418 · 3 actividades sin asignar', 'Execution #a1e418 · 3 activities unassigned')}</li>
+              <li>{tr('Sugerencia: reintentar en 5 min', 'Suggestion: retry in 5 min')}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    );
+  } else {
+    actor = (
+      <div className="wfbs-acts">
+        <div className="wfbs-acts-head"><strong>{tr('Actividades de hoy', 'Today’s activities')}</strong><small>{tr('Duración', 'Duration')}</small></div>
+        {ACTS.map((a, i) => {
+          const from = JV.lit[3] + JV.count + i * JV.countGap;
+          const p = jProg(from, from + JV.countDur);
+          const done = p >= 1;
+          return (
+            <div key={a.id} className={`wfbs-act${done ? ' updated' : ''}`}>
+              <span className="wfbs-act-info"><strong>{pick(a.type)}</strong><small>{a.id}</small></span>
+              <span className="wfbs-act-dur">{done && <Icon n="check" />}{Math.round(30 + (a.dur - 30) * p)} min</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+  const journeyView = (
+    <div className={`wfbs-journey${pendingCls(inJourney)}`}>
+      <div className="wfbs-jtop">
+        <div>
+          <span className="wfbs-live-tag"><i className="wfbs-live-dot" />{tr('En vivo', 'Live')}</span>
+          <div className="wfbs-jtitle">{pick(j.title)}</div>
+        </div>
+        <div className={`wfbs-chrono${complete ? ' done' : ''}`}>
+          <span className="wfbs-chrono-val"><Icon n="clock" />{complete ? `${tr('Total', 'Total')} ` : ''}{fmt(chrono)} s</span>
+          <small>{tr('Tiempo real · reproducido en cámara lenta', 'Real time · played in slow motion')}</small>
+        </div>
+      </div>
+      <div className="wfbs-jrow">
+        <div className="wfbs-jtrack">
+          <span className="wfbs-jfill" style={{ transform: `scaleX(${pulse.toFixed(3)})` }} />
+          <span className={`wfbs-jrun${movingSeg >= 0 ? ' moving' : ''}`} style={{ transform: `translateX(${(pulse * 100).toFixed(2)}%)` }}><i /></span>
+        </div>
+        {j.stages.map((st, i) => (
+          <Fragment key={i}>
+            {i > 0 && (
+              <div className="wfbs-jconn">
+                <span className="wfbs-jfill" style={{ transform: `scaleY(${segs[i - 1].toFixed(3)})` }} />
+                <span className={`wfbs-jrun${movingSeg === i - 1 ? ' moving' : ''}`} style={{ transform: `translateY(${(segs[i - 1] * 100).toFixed(1)}%)` }}><i /></span>
+              </div>
+            )}
+            <div className={`wfbs-jstage${lit[i] ? ' lit' : ''}${st.fail ? ' fail' : ''}${i === 1 ? ' core' : ''}`}>
+              <span className="wfbs-jnode">
+                {i === 1
+                  ? <svg className="wfbs-logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 6.4v12.8L16 28.6 5 22.2V9.4z" className="wfbs-logo-hex" /><path d="M16 10l5.5 3.2v6.4L16 22.8l-5.5-3.2v-6.4z" className="wfbs-logo-in" /></svg>
+                  : <Icon n={st.icon} />}
+              </span>
+              <div className="wfbs-jbody">
+                <div className="wfbs-jlabel">{pick(st.label)}<span className="wfbs-jtime">+{fmt(j.times[i])} s</span></div>
+                {st.title && <div className="wfbs-jname">{pick(st.title)}</div>}
+                {i === 1 ? <div className="wfbs-jsub">{pick(coreStatus)}</div> : st.sub && <div className="wfbs-jsub">{pick(st.sub)}</div>}
+                {i === j.stages.length - 1 && <div className="wfbs-jactor">{actor}</div>}
+              </div>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+      <p className={`wfbs-jcaption${pendingCls(jAt(JV.caption))}`}>{pick(j.caption)} <em>{fmt(total)} s</em></p>
+    </div>
+  );
+  const appCls = `${inJourney ? ' out' : ''}${ready && !reduced && t < 300 ? ' enter' : ''}`;
+
   const assistant = (
     <div className="wfbs-asst-col">
       <div className="wfbs-asst">
@@ -411,7 +605,7 @@ export default function WfbuilderShowcase() {
       );
     };
     view = (
-      <div className="wfbs-app" key={idx}>
+      <div className={`wfbs-app${appCls}`} key={idx}>
         <aside className="wfbs-side">
           <div className="wfbs-brand">
             <svg className="wfbs-logo" viewBox="0 0 32 32" aria-hidden="true">
@@ -490,7 +684,7 @@ export default function WfbuilderShowcase() {
   } else {
     const shown = t >= tl.nodes ? Math.min(EDITOR_NODES.length, Math.floor((t - tl.nodes) / NODE_GAP) + 1) : 0;
     view = (
-      <div className="wfbs-app editor" key={idx}>
+      <div className={`wfbs-app editor${appCls}`} key={idx}>
         <div className="wfbs-etop">
           <span className="wfbs-back"><Icon n="chevL" />{tr('Volver', 'Back')}</span>
           <span className="wfbs-etitle">{tr('Ajustar duración por tipo de actividad', 'Adjust duration by activity type')}</span>
@@ -572,17 +766,22 @@ export default function WfbuilderShowcase() {
             {tr('Describe en lenguaje natural lo que necesitas.', 'Describe what you need in plain language.')}{' '}
             <em>{tr('WFBuilder lo automatiza.', 'WFBuilder automates it.')}</em>
           </p>
-          <p className="section-subtitle wfbs-sub">{tr('Crea workflows y agentes de IA que ejecutan acciones controladas en tu operación de campo: cuando ocurre un evento, notifican, alertan y actúan. Se conecta con Oracle Field Service y con el resto de tus sistemas, con aprobación y auditoría en cada cambio.', 'It creates workflows and AI agents that run controlled actions across your field operation: when an event happens, they notify, alert and act. It connects to Oracle Field Service and the rest of your systems, with approval and audit on every change.')}</p>
+          <p className="section-subtitle wfbs-sub">{tr('La plataforma que orquesta tu operación de campo: automatiza procesos con workflows y agentes de IA, integra tu field service con el resto de tus sistemas, calcula consumos e indicadores y reacciona a cada evento en tiempo real. Con aprobación y auditoría en cada cambio.', 'The platform that orchestrates your field operation: it automates processes with workflows and AI agents, integrates your field service with the rest of your systems, calculates consumption and KPIs, and reacts to every event in real time. With approval and audit on every change.')}</p>
         </div>
       </div>
 
       <div className="wfbs-stage" ref={stageRef}>
         <div role="tabpanel" id="wfbs-panel" aria-labelledby={`wfbs-tab-${idx}`} tabIndex={0} className="wfbs-panel">
-          <div className="wfbs-window" aria-hidden="true">{view}</div>
+          <div className="wfbs-window" aria-hidden="true">{view}{journeyView}</div>
           <div className="wfbs-sr-only">
             <p>{tr('Instrucción', 'Instruction')}: “{phrase}”</p>
             <p>{tr('Asistente', 'Assistant')}: {reply}</p>
             <p>{tr('Resultado', 'Result')}: {result}</p>
+            <p>
+              {tr('Recorrido en vivo', 'Live journey')}:{' '}
+              {j.stages.map((st, i) => `${pick(st.label)} (+${fmt(j.times[i])} s): ${i === j.stages.length - 1 ? pick(j.result) : `${pick(st.title)}${i === 1 ? ` — ${pick(core.done)}` : ''}`}`).join('; ')}.{' '}
+              {tr('Tiempo total', 'Total time')}: {fmt(total)} s.
+            </p>
           </div>
         </div>
 

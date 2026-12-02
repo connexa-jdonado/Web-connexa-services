@@ -1720,3 +1720,103 @@ body {
   .wfbs-camera, .wfbs-camera.zoom { transform: none; transition: none; }
   .wfbs-nav li.wfbs-nav-hl, .wfbs-seg-hl, .wfbs-back, .wfbs-back::before, .wfbs-card.leaving, .wfbs-av-slot.leaving, .wfbs-turn.leaving, .wfbs-done-tag.leaving, .wfbs-app.editor.overlay { transition: none !important; }
 }
+
+/* ── PRODUCT CARD ANIMATIONS (Home · tarjetas de WFBuilder y FSMTool) ── */
+.pva {
+  --pva-bg: #0f172a;               /* azul oscuro de las animaciones de /productos/workflow-builder */
+  --pva-line: rgba(255,255,255,0.08);
+  --pva-soft: rgba(255,255,255,0.04);
+  --pva-muted: rgba(255,255,255,0.58);
+  --pva-danger: #FCA5A5;
+  position: relative; width: 100%; height: 100%; overflow: hidden; text-align: left; color: #fff; font-family: var(--font-body);
+  background: radial-gradient(ellipse 70% 55% at 88% 0%, rgba(113,177,54,0.14), transparent 70%), var(--pva-bg);
+}
+/* Anula la regla general .product-visual svg (72 px, trazo verde) para los íconos internos */
+.pva svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.pva-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.pva-body { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; transition: opacity 300ms ease-out; }
+.pva-body.out { opacity: 0; }                                         /* fundido al cerrar el bucle */
+.pva-body.reset * { transition: none !important; animation: none !important; } /* reinicio instantáneo mientras está oculto */
+.pva .pva-in { transition: opacity 280ms ease-out, transform 280ms ease-out; }
+.pva .pending { opacity: 0; transform: translateY(6px); transition: none; }
+.pva-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 18px; }
+.pva-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pva-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pva-chip { display: inline-grid; flex-shrink: 0; }
+.pva-chip > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(113,177,54,0.35); background: rgba(113,177,54,0.12); color: var(--accent); font-size: 10.5px; font-weight: 600; white-space: nowrap; transition: opacity 250ms ease-out; }
+.pva-chip > span.off { opacity: 0; }
+.pva-chip svg { width: 11px; height: 11px; stroke-width: 2.5; }
+.pva-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pvaBlink 1.2s ease-in-out infinite; }
+@keyframes pvaBlink { 50% { opacity: 0.35; } }
+.pva.frozen .pva-dot, .pva.frozen .pva-caret, .pva.frozen .pva-node.busy::after { animation-play-state: paused; }
+
+/* WFBuilder: frase, mini flujo, ejecuciones y contadores */
+.pva-prompt { display: flex; align-items: center; gap: 10px; height: 40px; flex-shrink: 0; padding: 0 7px 0 12px; border: 1px solid rgba(113,177,54,0.4); border-radius: 10px; background: var(--pva-soft); }
+.pva-prompt-ico { display: flex; color: var(--accent); }
+.pva-prompt-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; font-size: 12.5px; color: #fff; }
+.pva-caret { display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: text-bottom; background: var(--accent); animation: pvaCaret 1s step-end infinite; }
+@keyframes pvaCaret { 50% { opacity: 0; } }
+.pva-send { position: relative; width: 26px; height: 26px; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--primary); }
+.pva-send svg { stroke-width: 2.5; }
+.pva-send::after { content: ''; position: absolute; inset: -4px; border-radius: 11px; border: 2px solid var(--accent); opacity: 0; pointer-events: none; }
+.pva-send.sent::after { animation: pvaRing 600ms ease-out; }
+@keyframes pvaRing { from { opacity: 0.8; transform: scale(0.8); } to { opacity: 0; transform: scale(1.4); } }
+.pva-flow { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; padding-bottom: 14px; flex-shrink: 0; }
+.pva-node { position: relative; min-width: 0; padding: 7px 8px; border-radius: 10px; background: var(--pva-soft); border: 1px solid rgba(255,255,255,0.12); }
+.pva-node-t { display: flex; align-items: center; gap: 6px; font-family: var(--font-heading); font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.pva-node-t svg { width: 12px; height: 12px; color: var(--accent); }
+.pva-node-d { margin-top: 3px; font-size: 10px; color: var(--pva-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pva-node::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 1px solid var(--accent); box-shadow: 0 0 16px rgba(113,177,54,0.45); opacity: 0; pointer-events: none; transition: opacity 250ms ease-out; }
+.pva-node.busy::after { opacity: 1; animation: pvaBlink 0.9s ease-in-out infinite; } /* el agente trabaja en la falla */
+/* Riel de ejecución: del centro del primer nodo al del último */
+.pva-rail { position: absolute; left: calc((100% - 42px) / 8); right: calc((100% - 42px) / 8); bottom: 4px; height: 2px; background: rgba(255,255,255,0.12); transform: scaleX(0); transform-origin: left center; }
+.pva-rail.drawn { transform: none; transition: transform 700ms ease-out; }
+.pva-tick { position: absolute; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,0.3); }
+.pva-run { position: absolute; inset: 0; transition: transform 60ms linear; }
+.pva-run i { position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px 2px rgba(113,177,54,0.7); }
+.pva-run.bad i { background: var(--pva-danger); box-shadow: 0 0 10px 2px rgba(252,165,165,0.6); }
+.pva-feed { position: relative; height: 75px; flex-shrink: 0; overflow: hidden; }
+.pva-row { position: absolute; top: 0; left: 0; right: 0; height: 25px; transition: transform 300ms ease-out, opacity 300ms ease-out; }
+.pva-row.gone { opacity: 0; }
+.pva-row-in { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 4px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 11.5px; animation: pvaRowIn 300ms ease-out; }
+@keyframes pvaRowIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.pva-row-dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: var(--accent); }
+.pva-row-dot.bad { background: var(--pva-danger); }
+.pva-row-id { flex-shrink: 0; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pva-row-txt { flex: 1; min-width: 0; display: grid; color: rgba(255,255,255,0.85); }
+.pva-row-txt > span { grid-area: 1 / 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 250ms ease-out; }
+.pva-row-txt > span.off { opacity: 0; }
+.pva-row-txt > span.bad { color: var(--pva-danger); }
+.pva-row-time { flex-shrink: 0; color: var(--pva-muted); font-variant-numeric: tabular-nums; }
+.pva-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: auto; }
+.pva-stat { min-width: 0; padding: 8px 10px; border-radius: 10px; background: var(--pva-soft); border: 1px solid var(--pva-line); }
+.pva-stat-v { display: block; font-family: var(--font-heading); font-size: 18px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; transform-origin: left center; }
+.pva-stat-v.tick, .pva-bar-val .tick { animation: pvaTick 400ms ease-out; }
+@keyframes pvaTick { from { transform: scale(1.14); } to { transform: none; } }
+.pva-stat-l { display: block; margin-top: 3px; font-size: 10px; line-height: 1.3; color: var(--pva-muted); }
+
+/* FSMTool: lote con barras de progreso, contadores y grilla de zonas */
+.pva-job { margin-top: -4px; font-size: 11px; color: var(--pva-muted); }
+.pva-bars { display: flex; flex-direction: column; gap: 9px; margin-top: 2px; }
+.pva-bar-row { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; column-gap: 10px; }
+.pva-bar-ico { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(113,177,54,0.12); color: var(--accent); }
+.pva-bar-main { min-width: 0; }
+.pva-bar-top { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: rgba(255,255,255,0.85); }
+.pva-bar-pct { color: var(--pva-muted); font-variant-numeric: tabular-nums; }
+.pva-track { position: relative; height: 6px; margin-top: 6px; border-radius: 3px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.pva-fill { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(113,177,54,0.55), var(--accent)); transform-origin: left center; transition: transform 60ms linear; }
+.pva-bar-val { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; min-width: 66px; font-family: var(--font-heading); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pva-bar-val > span:first-child { display: inline-block; transform-origin: right center; }
+.pva-bar-ok { display: inline-flex; color: var(--accent); transition: opacity 200ms ease-out, transform 200ms ease-out; }
+.pva-bar-ok svg { width: 13px; height: 13px; stroke-width: 2.5; }
+.pva-zones-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+.pva-zones-count { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
+.pva-zones { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 4px; }
+.pva-zone { position: relative; height: 12px; border-radius: 3px; background: rgba(255,255,255,0.06); overflow: hidden; }
+.pva-zone i { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); opacity: 0; transform: scale(0.5); transition: opacity 250ms ease-out, transform 250ms ease-out; }
+.pva-zone.on i { opacity: 0.85; transform: none; }               /* zona actualizada */
+.pva-banner { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 8px 12px; border-radius: 10px; background: rgba(113,177,54,0.1); border: 1px solid rgba(113,177,54,0.35); font-size: 11.5px; color: #fff; }
+.pva-banner svg { color: var(--accent); stroke-width: 2.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pva *, .pva-body { transition: none !important; animation: none !important; }
+}

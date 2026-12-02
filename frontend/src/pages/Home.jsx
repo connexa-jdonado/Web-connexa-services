@@ -3,6 +3,8 @@ import { Head } from 'vite-react-ssg';
 import { dynamic, Image, Link, useRouter } from '@/lib/next-compat';
 import { useLang } from '@/context/LanguageContext';
 import WfbuilderShowcase from '@/components/WfbuilderShowcase';
+import WfbuilderCardAnim from '@/components/WfbuilderCardAnim';
+import FsmtoolCardAnim from '@/components/FsmtoolCardAnim';
 
 const ParticlesCanvas = dynamic(
   () => import('@/components/ParticlesCanvas'),
@@ -675,7 +677,7 @@ export default function HomeClient() {
                 <button className="product-cta">{tr('Conocer más', 'Learn more')} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg></button>
               </div>
               <div className="product-visual">
-                <Image src="/assets/wfbuilder-editor.webp" alt="WFBuilder" width={1920} height={1054} loading="lazy" sizes="480px" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '20px' }} />
+                <WfbuilderCardAnim />
               </div>
             </div>
             <div className="product-card fade-up d2" onClick={() => router.push('/productos/fsmtool')} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && router.push('/productos/fsmtool')}>
@@ -691,7 +693,7 @@ export default function HomeClient() {
                 <button className="product-cta">{tr('Conocer más', 'Learn more')} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg></button>
               </div>
               <div className="product-visual">
-                <Image src="/assets/fsmtool-home.png" alt="FSMTool" width={480} height={360} sizes="480px" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '20px' }} />
+                <FsmtoolCardAnim />
               </div>
             </div>
           </div>

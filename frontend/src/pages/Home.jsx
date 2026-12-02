@@ -664,18 +664,18 @@ export default function HomeClient() {
               <div>
                 <div className="product-badge"><div className="product-badge-dot" /><span>{tr('Solución propia impultada por IA', 'AI powered custom solution')}</span></div>
                 <div className="product-name">WFBuilder</div>
-                <p className="product-desc">{tr('Constructor visual de flujos de trabajo para Oracle Field Service Cloud. Permite diseñar, testear y publicar workflows sin código, reduciendo el time-to-market de nuevos procesos. El Agente de IA te ayuda a crear y configurar workflows en lenguaje natural, sin escribir código.', 'Visual workflow builder for Oracle Field Service Cloud. Design, test and publish workflows without code, reducing the time-to-market for new processes. The AI Agent helps you create and configure workflows in natural language, without writing code.')}</p>
+                <p className="product-desc">{tr('Plataforma de orquestación para tu operación de campo. Describes en lenguaje natural lo que necesitas y el asistente de IA crea workflows y agentes que actúan ante cada evento, con aprobación y auditoría en cada cambio.', 'An orchestration platform for your field operation. Describe what you need in plain language and the AI assistant creates workflows and agents that act on every event, with approval and audit on every change.')}</p>
                 <div className="product-bullets">
-                  <div className="product-bullet">{tr('Orquestador de eventos de OFS (Event API) – Gestor de suscripciones', 'OFS Event Orchestrator (Event API) – Subscription Manager')}</div>
-                  <div className="product-bullet">{tr('Editor de workflow drag and drop para orquestar procesos', 'Drag and drop workflow editor to orchestrate processes')}</div>
-                  <div className="product-bullet">{tr('+40 APIs de OFS disponibles para ejecutar dentro de cada workflow', '+40 OFS APIs available to execute within each workflow')}</div>
-                  <div className="product-bullet">{tr('Agente de IA integrado para eficientizar procesos', 'Integrated AI agent to streamline processes')}</div>
-                  <div className="product-bullet">{tr('Integración con Slack, Teams, WhatsApp', 'Integration with Slack, Teams, WhatsApp')}</div>
+                  <div className="product-bullet">{tr('Asistente de IA que crea workflows, triggers y orquestaciones', 'AI assistant that builds workflows, triggers and orchestrations')}</div>
+                  <div className="product-bullet">{tr('Agentes de IA que vigilan la operación y actúan con permisos acotados', 'AI agents that watch the operation and act within set permissions')}</div>
+                  <div className="product-bullet">{tr('Editor visual con nodos de OFS, lógica, IA y canales', 'Visual editor with OFS, logic, AI and channel nodes')}</div>
+                  <div className="product-bullet">{tr('Integración con tus sistemas: APIs, bases de datos, Teams, WhatsApp y Slack', 'Integration with your systems: APIs, databases, Teams, WhatsApp and Slack')}</div>
+                  <div className="product-bullet">{tr('Aprobaciones, auditoría, versiones y permisos', 'Approvals, audit, versions and permissions')}</div>
                 </div>
                 <button className="product-cta">{tr('Conocer más', 'Learn more')} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg></button>
               </div>
               <div className="product-visual">
-                <Image src="/assets/WFBuilder01.png" alt="WFBuilder" width={480} height={360} sizes="480px" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '20px' }} />
+                <Image src="/assets/wfbuilder-editor.webp" alt="WFBuilder" width={1920} height={1054} loading="lazy" sizes="480px" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '20px' }} />
               </div>
             </div>
             <div className="product-card fade-up d2" onClick={() => router.push('/productos/fsmtool')} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && router.push('/productos/fsmtool')}>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Head } from 'vite-react-ssg';
 import { dynamic, Image, Link, useRouter } from '@/lib/next-compat';
 import { useLang } from '@/context/LanguageContext';
+import WfbuilderShowcase from '@/components/WfbuilderShowcase';
 
 const ParticlesCanvas = dynamic(
   () => import('@/components/ParticlesCanvas'),
@@ -173,6 +174,7 @@ export default function HomeClient() {
           </div>
         </div>
       </section>
+      <WfbuilderShowcase />
 
       {/* METRICS */}
       <section id="hero-metrics-row">

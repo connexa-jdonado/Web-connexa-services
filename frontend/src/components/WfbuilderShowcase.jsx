@@ -1235,7 +1235,7 @@ export default function WfbuilderShowcase() {
     : `${EDITOR_NODES.map((nd) => `${pick(nd.label)}: ${pick(nd.title)}`).join('; ')}. ${statusText}.`;
 
   return (
-    <section id="wfbuilder-showcase" className={`wfbs${frozen ? ' is-frozen' : ''}`} aria-labelledby="wfbs-title">
+    <section id="wfbuilder" style={{ scrollMarginTop: 80 }} className={`wfbs${frozen ? ' is-frozen' : ''}`} aria-labelledby="wfbs-title">
       <div className="container">
         <div className="wfbs-header">
           <span className="section-label wfbs-label">{tr('Producto propio', 'Our own product')}</span>

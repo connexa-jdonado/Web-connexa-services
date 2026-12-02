@@ -1362,7 +1362,19 @@ body {
 
 /* Segundo acto: recorrido del evento con elemento compartido (FLIP) */
 .wfbs-window { position: relative; }
-.wfbs-scene { position: relative; } /* una escena por escenario: app + recorrido superpuestos en el mismo espacio */
+.wfbs-scene { position: relative; }
+/* Cámara: zoom suave (~1,08×) centrado en el clic; la ventana recorta y el marco no se mueve */
+.wfbs-camera { position: relative; transition: transform 450ms var(--wfbs-ease); }
+.wfbs-camera.zoom { transform: scale(1.08); }
+/* Cursor de demostración y onda del clic */
+.wfbs-cursor-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.wfbs-cursor { position: absolute; top: 0; left: 0; opacity: 0; transition: transform 60ms linear, opacity 250ms ease-out; will-change: transform; }
+.wfbs-cursor.on { opacity: 1; }
+.wfbs-window .wfbs-cursor svg { position: absolute; left: -4px; top: -3px; width: 24px; height: 24px; transform-origin: 4px 3px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35)); transition: transform 120ms ease-out; }
+.wfbs-cursor svg path { fill: var(--primary); stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; } /* borde blanco: visible sobre fondos claros y oscuros */
+.wfbs-cursor.press svg { transform: scale(0.82); }
+.wfbs-ripple { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid var(--accent); background: rgba(113,177,54,0.18); opacity: 0; animation: wfbsTap 650ms var(--wfbs-ease-out) forwards; }
+@keyframes wfbsTap { 0% { transform: scale(0.3); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } } /* una escena por escenario: app + recorrido superpuestos en el mismo espacio */
 .wfbs-app { transition: transform 900ms var(--wfbs-ease); }
 .wfbs-app.back { transform: scale(0.92); }               /* la app se aleja y queda de fondo */
 .wfbs-app.editor.back { transform: scale(1.25); }        /* escenario 3: zoom sobre el Switch */
@@ -1595,7 +1607,7 @@ body {
 .wfbs-ctas { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 40px; }
 
 /* Congelado: fuera de pantalla, pestaña oculta o pausa */
-.wfbs.is-frozen .wfbs-av, .wfbs.is-frozen .wfbs-av::after, .wfbs.is-frozen .wfbs-caret, .wfbs.is-frozen .wfbs-dots i, .wfbs.is-frozen .wfbs-live-dot, .wfbs.is-frozen .wfbs-jnode, .wfbs.is-frozen .wfbs-jnode::before, .wfbs.is-frozen .wfbs-phone, .wfbs.is-frozen .wfbs-hub-badge::after { animation-play-state: paused; }
+.wfbs.is-frozen .wfbs-av, .wfbs.is-frozen .wfbs-av::after, .wfbs.is-frozen .wfbs-caret, .wfbs.is-frozen .wfbs-dots i, .wfbs.is-frozen .wfbs-live-dot, .wfbs.is-frozen .wfbs-jnode, .wfbs.is-frozen .wfbs-jnode::before, .wfbs.is-frozen .wfbs-phone, .wfbs.is-frozen .wfbs-hub-badge::after, .wfbs.is-frozen .wfbs-ripple { animation-play-state: paused; }
 
 /* Escritorio angosto */
 @media (max-width: 1279px) {
@@ -1650,6 +1662,8 @@ body {
   .wfbs-asst-col { padding: 0 12px 12px; }
   .wfbs-asst { max-height: 400px; }
   .wfbs-app.back, .wfbs-app.editor.back { transform: none; }
+  .wfbs-cursor { display: none; }
+  .wfbs-camera.zoom { transform: none; }
   .wfbs-jcontent { height: auto; justify-content: flex-start; gap: 20px; padding: 20px 16px; }
   .wfbs-jtop { flex-direction: column; gap: 12px; }
   .wfbs-chrono { align-items: flex-start; text-align: left; }
@@ -1702,5 +1716,7 @@ body {
   .wfbs-av-slot, .wfbs-card, .wfbs-pop, .wfbs-turn, .wfbs-ncard, .wfbs-pill, .wfbs-wires path, .wfbs-wires polygon, .wfbs-wires circle { transition: none; }
   .wfbs-app, .wfbs-jscrim, .wfbs-jtop, .wfbs-jstage, .wfbs-jbody, .wfbs-jnode::after, .wfbs-jtime, .wfbs-jseg, .wfbs-jfill, .wfbs-jrun, .wfbs-jrun i, .wfbs-jcaption, .wfbs-hub-obj, .wfbs-hub-obj::after, .wfbs-hub-badge, .wfbs-hub-info, .wfbs-hub-src, .wfbs-done-tag, .wfbs-phone-msg, .wfbs-team-msg, .wfbs-act::before { transition: none !important; }
   .wfbs-app.back, .wfbs-app.editor.back { transform: none; }
+  .wfbs-cursor, .wfbs-ripple { display: none; }
+  .wfbs-camera, .wfbs-camera.zoom { transform: none; transition: none; }
   .wfbs-nav li.wfbs-nav-hl, .wfbs-seg-hl, .wfbs-back, .wfbs-back::before, .wfbs-card.leaving, .wfbs-av-slot.leaving, .wfbs-turn.leaving, .wfbs-done-tag.leaving, .wfbs-app.editor.overlay { transition: none !important; }
 }

@@ -238,7 +238,8 @@ const maxLen = (pair) => Math.max(pair[0].length, pair[1].length);
 
 function buildTimeline(sc) {
   const tl = { type: 500 };
-  tl.send = tl.type + maxLen(sc.phrase) * CH + 300;
+  // Tras escribir, el cursor viaja hasta «Enviar» (≈0,45 s) y hace clic.
+  tl.send = tl.type + maxLen(sc.phrase) * CH + 650;
   tl.dots = tl.send + 300;
   tl.reply = tl.dots + 900;
   let cur = tl.reply + maxLen(sc.reply) * RCH + 400;
@@ -269,9 +270,11 @@ const TRANS = {
   // Agentes → Agentes: el chat se limpia y el agente creado se queda en la grilla.
   aa: { dur: 1200, chatOut: 0, leave: 0, remove: 450 },
   // Agentes → Editor: el resaltado se desliza a «Workflows» y el editor se expande desde el contenido.
-  ae: { dur: 1300, nav: 120, expand: 380 },
+  // El cursor va a «Workflows» (0,05–0,65 s), hace clic con zoom de cámara y después se navega.
+  ae: { dur: 1550, click: 650, zoom: [550, 1100], nav: 700, expand: 850 },
   // Editor → Agentes: «Volver» presionado, el editor se repliega y la grilla vuelve al estado inicial.
-  ea: { dur: 1500, press: 0, release: 240, collapse: 200, nav: 420, chatOut: 620, leave: 760, remove: 1120 },
+  // El cursor va a «← Volver» (0,05–0,65 s), hace clic con zoom de cámara y el editor se repliega.
+  ea: { dur: 1800, click: 650, zoom: [550, 1050], press: 650, release: 850, collapse: 750, nav: 900, chatOut: 950, leave: 1050, remove: 1400 },
 };
 const transKind = (from, to) => {
   if (from == null || from === to) return null;
@@ -304,6 +307,33 @@ const avatarState = (k, phase) => {
   if (viewOf(k) === 'agents') s[SCENARIOS[k].agent.ini] = phase === 'final' ? 'on' : 'pending';
   return s;
 };
+// ── Cursor de demostración (tipo Screen Studio) ─────────────
+const CUR = { travel: 600, sendTravel: 440, settle: 600, press: 150, ripple: 700 };
+const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - ((-2 * u + 2) ** 3) / 2);
+// Trayectoria curva: Bézier cuadrática con el punto de control desplazado hacia arriba.
+const curvePoint = (a, b, u) => {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  let nx = -dy / len;
+  let ny = dx / len;
+  if (ny > 0) { nx = -nx; ny = -ny; }
+  const k = Math.min(90, len * 0.2);
+  const cx = (a.x + b.x) / 2 + nx * k;
+  const cy = (a.y + b.y) / 2 + ny * k;
+  const v = 1 - u;
+  return { x: v * v * a.x + 2 * v * u * cx + u * u * b.x, y: v * v * a.y + 2 * v * u * cy + u * u * b.y };
+};
+const cursorAt = (moves, time) => {
+  if (!moves.length) return null;
+  let p = moves[0].a;
+  for (const m of moves) {
+    if (time < m.s) break;
+    if (m.d <= 0 || time >= m.s + m.d) { p = m.b; continue; }
+    return curvePoint(m.a, m.b, easeInOut((time - m.s) / m.d));
+  }
+  return p;
+};
 const totalOf = (k) => SCENARIOS[k].journey.times[SCENARIOS[k].journey.times.length - 1];
 const scenarioOfAgent = (ini) => SCENARIOS.findIndex((s) => s.agent?.ini === ini);
 
@@ -335,6 +365,16 @@ export default function WfbuilderShowcase() {
   // Reacomodo suave de la grilla de agentes (FLIP de lista).
   const gridRef = useRef(null);
   const gridMemo = useRef({ el: null, pos: new Map() });
+  // Objetivos del cursor (medidos en coordenadas de la escena, sin la escala de la cámara).
+  const inputARef = useRef(null);
+  const sendARef = useRef(null);
+  const chatARef = useRef(null);
+  const inputERef = useRef(null);
+  const sendERef = useRef(null);
+  const chatERef = useRef(null);
+  const wfNavRef = useRef(null);
+  const backRef = useRef(null);
+  const [cursorGeo, setCursorGeo] = useState(null);
 
   // Estado inicial = escenario 1 completo (HTML prerenderizado).
   // from: escenario anterior (define la transición de entrada); run: se incrementa con cada clic
@@ -500,6 +540,48 @@ export default function WfbuilderShowcase() {
     if (hubWrapRef.current) ro?.observe(hubWrapRef.current);
     return () => ro?.disconnect();
   }, [idx, run, lang]);
+
+  // Objetivos del cursor: se miden con offset* respecto de la escena, así que ni el zoom de
+  // la cámara ni las transformaciones de las vistas los alteran. Lo que no está montado
+  // (p. ej. la vista que ya salió) conserva su última medición dentro del mismo escenario.
+  useEffect(() => {
+    const root = sceneRef.current;
+    if (!root) return undefined;
+    const box = (el) => {
+      if (!el) return null;
+      let x = 0;
+      let y = 0;
+      let n = el;
+      while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      return n === root ? { x, y, w: el.offsetWidth, h: el.offsetHeight } : null;
+    };
+    const pt = (el, fx, fy, dx = 0, dy = 0) => { const b = box(el); return b ? { x: b.x + b.w * fx + dx, y: b.y + b.h * fy + dy } : null; };
+    const view = (input, send, chat) => {
+      const park = pt(input, 0, 0.5, 46, 6);
+      const sendPt = pt(send, 0.5, 0.5);
+      const idle = pt(chat, 0.45, 0.6);
+      return park && sendPt && idle ? { park, send: sendPt, idle } : null;
+    };
+    const measure = () => {
+      const next = {
+        A: view(inputARef.current, sendARef.current, chatARef.current),
+        E: view(inputERef.current, sendERef.current, chatERef.current),
+        wf: pt(wfNavRef.current, 0, 0.5, 64, 3),
+        back: pt(backRef.current, 0.5, 0.5),
+      };
+      const mobile = window.matchMedia('(max-width: 767px)').matches;
+      setCursorGeo((prev) => {
+        const same = prev && prev.idx === idx && prev.run === run;
+        const merged = { idx, run, mobile };
+        Object.keys(next).forEach((k) => { merged[k] = next[k] || (same ? prev[k] : null); });
+        return merged;
+      });
+    };
+    measure();
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
+    ro?.observe(root);
+    return () => ro?.disconnect();
+  }, [idx, run, lang, inTrans]);
 
   // Reacomodo suave de la grilla: cada tarjeta que cambia de lugar se desliza (FLIP de lista).
   useIsoLayoutEffect(() => {
@@ -834,7 +916,7 @@ export default function WfbuilderShowcase() {
           </div>
           <span className="wfbs-asst-tools"><Icon n="trash" /><Icon n="x" /></span>
         </div>
-        <div className="wfbs-chat">
+        <div className="wfbs-chat" ref={agentsMode ? chatARef : chatERef}>
           <div className={`wfbs-turn me${leaving ? ' leaving' : pendingCls(c.sent)}`}>
             <span className="wfbs-meta">{tr('Tú', 'You')} · 06:45</span>
             <div className="wfbs-msg user">{c.phrase}</div>
@@ -849,13 +931,13 @@ export default function WfbuilderShowcase() {
           </div>
         </div>
         <div className="wfbs-input-row">
-          <div className="wfbs-input">
+          <div className="wfbs-input" ref={agentsMode ? inputARef : inputERef}>
             {c.typedLen === 0 && <span className="wfbs-ph">{agentsMode ? tr('Describe tu automatización… (Enter para enviar)', 'Describe your automation… (Enter to send)') : tr('Pregunta algo sobre este workflow…', 'Ask something about this workflow…')}</span>}
             {c.phrase.slice(0, c.typedLen)}
             {c.caret && <span className="wfbs-caret" />}
             <span className="wfbs-ghost">{c.phrase.slice(c.typedLen)}</span>
           </div>
-          <span className="wfbs-send"><Icon n={c.answering ? 'stop' : 'send'} /></span>
+          <span className="wfbs-send" ref={agentsMode ? sendARef : sendERef}><Icon n={c.answering ? 'stop' : 'send'} /></span>
         </div>
       </div>
     </div>
@@ -944,7 +1026,7 @@ export default function WfbuilderShowcase() {
               {/* Resaltado del ítem activo: se desliza al navegar (Agentes ↔ Workflows). */}
               <li className="wfbs-nav-hl" aria-hidden="true" style={{ transform: `translateY(${m.navIdx * NAV_STEP}px)` }} />
               {NAV_AUTO.map(([ic, text], i) => (
-                <li key={ic} className={i === m.navIdx ? 'active' : undefined}><Icon n={ic} /><span>{pick(text)}</span></li>
+                <li key={ic} ref={i === NAV_WORKFLOWS ? wfNavRef : undefined} className={i === m.navIdx ? 'active' : undefined}><Icon n={ic} /><span>{pick(text)}</span></li>
               ))}
             </ul>
           </div>
@@ -1033,7 +1115,7 @@ export default function WfbuilderShowcase() {
         style={{ transformOrigin: e.overlay ? 'var(--wfbs-content-origin)' : (g?.origin || '50% 50%') }}
       >
         <div className="wfbs-etop">
-          <span className={`wfbs-back${e.pressed ? ' pressed' : ''}`}><Icon n="chevL" />{tr('Volver', 'Back')}</span>
+          <span ref={backRef} className={`wfbs-back${e.pressed ? ' pressed' : ''}`}><Icon n="chevL" />{tr('Volver', 'Back')}</span>
           <span className="wfbs-etitle">{tr('Ajustar duración por tipo de actividad', 'Adjust duration by activity type')}</span>
           <span className="wfbs-chip"><Icon n="check" />{tr('Vigente · v1', 'Live · v1')}</span>
           <span className={`wfbs-done-tag inline${pendingCls(tagOn)}`}><Icon n="bolt" />{doneTextOf(EDITOR_IDX)}</span>
@@ -1103,6 +1185,51 @@ export default function WfbuilderShowcase() {
     );
   };
 
+  // ── Cursor: trayectoria, clics, onda y zoom de cámara ─────────
+  const cg = cursorGeo && cursorGeo.idx === idx && cursorGeo.run === run ? cursorGeo : null;
+  const moves = [];
+  const clicks = [];
+  let showAt = null;
+  let hideAt = -1;
+  if (cg && !reduced) {
+    // Transición de entrada: el cursor aparece en el chat y va al objetivo de navegación.
+    if (kind === 'aa' && cg.A) {
+      moves.push({ s: 150, d: 700, a: cg.A.idle, b: cg.A.park });
+      showAt = 0;
+    } else if (kind === 'ae' && cg.A && cg.wf && cg.E) {
+      moves.push({ s: 50, d: CUR.travel, a: cg.A.idle, b: cg.wf });
+      clicks.push({ at: spec.click, p: cg.wf, zoom: spec.zoom });
+      moves.push({ s: off - 100, d: 550, a: cg.wf, b: cg.E.park });
+      showAt = 0;
+    } else if (kind === 'ea' && cg.E && cg.back && cg.A) {
+      moves.push({ s: 50, d: CUR.travel, a: cg.E.idle, b: cg.back });
+      clicks.push({ at: spec.click, p: cg.back, zoom: spec.zoom });
+      moves.push({ s: off - 100, d: 550, a: cg.back, b: cg.A.park });
+      showAt = 0;
+    }
+    // Escenario: escribe con el cursor sobre el campo, va a «Enviar», hace clic y se aparta.
+    const V = isAgents ? cg.A : cg.E;
+    if (V) {
+      if (showAt == null) {
+        showAt = off + Math.max(0, tl.type - 450);
+        moves.push({ s: showAt, d: 0, a: V.park, b: V.park });
+      }
+      moves.push({ s: off + tl.send - 520, d: CUR.sendTravel, a: V.park, b: V.send });
+      clicks.push({ at: off + tl.send, p: V.send });
+      moves.push({ s: off + tl.send + 250, d: CUR.settle, a: V.send, b: V.idle });
+      hideAt = off + tl.journey - 300; // no aparece durante el segundo acto
+    }
+  }
+  const cursorPos = cursorAt(moves, t);
+  const showCursor = !!cg && !cg.mobile && !reduced && cursorPos;
+  const cursorOn = showAt != null && t >= showAt && t < hideAt;
+  const pressing = clicks.some((c) => t >= c.at && t < c.at + CUR.press);
+  const ripples = reduced ? [] : clicks.filter((c) => t >= c.at && t < c.at + CUR.ripple);
+  const zoomClicks = cg && !cg.mobile && !reduced ? clicks.filter((c) => c.zoom) : [];
+  const zooming = zoomClicks.some((c) => t >= c.zoom[0] && t < c.zoom[1]);
+  const camClick = zoomClicks.filter((c) => t >= c.zoom[0]).pop() || zoomClicks[0];
+  const camOrigin = camClick ? `${camClick.p.x.toFixed(1)}px ${camClick.p.y.toFixed(1)}px` : '50% 50%';
+
   const result = isAgents
     ? `${tr('Agente', 'Agent')} «${pick(sc.agent.name)}» · ${tr('Activo', 'Active')}. ${sc.events.map((ev) => pick(ev.text)).join('. ')}.`
     : `${EDITOR_NODES.map((nd) => `${pick(nd.label)}: ${pick(nd.title)}`).join('; ')}. ${statusText}.`;
@@ -1127,10 +1254,22 @@ export default function WfbuilderShowcase() {
             {/* Una sola escena: la vista de Agentes y la del editor tienen claves propias y solo
                 conviven durante la navegación (el editor encima, en el mismo espacio); el recorrido
                 se vuelve a montar con cada escenario. Un clic en un segmento remonta toda la escena. */}
-            <div className="wfbs-scene" key={run} ref={sceneRef}>
-              {agentsModel && renderAgentsView(agentsModel)}
-              {editorModel && renderEditorView(editorModel)}
-              {journeyView}
+            {/* Cámara: acerca la ventana ~1,08× centrada en el clic y vuelve a 1×. Las mediciones
+                (FLIP, línea del recorrido y cursor) usan offset* y no ven esta escala. */}
+            <div className={`wfbs-camera${zooming ? ' zoom' : ''}`} style={{ transformOrigin: camOrigin }}>
+              <div className="wfbs-scene" key={run} ref={sceneRef}>
+                {agentsModel && renderAgentsView(agentsModel)}
+                {editorModel && renderEditorView(editorModel)}
+                {journeyView}
+              </div>
+              <div className="wfbs-cursor-layer">
+                {ripples.map((c) => <span key={`${run}-${idx}-${c.at}`} className="wfbs-ripple" style={{ left: c.p.x, top: c.p.y }} />)}
+                {showCursor && (
+                  <span className={`wfbs-cursor${cursorOn ? ' on' : ''}${pressing ? ' press' : ''}`} style={{ transform: `translate(${cursorPos.x.toFixed(1)}px, ${cursorPos.y.toFixed(1)}px)` }}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3 L4 20 L8.6 15.6 L11.6 22 L14.6 20.7 L11.7 14.4 L18 14.4 Z" /></svg>
+                  </span>
+                )}
+              </div>
             </div>
           </div>
           <div className="wfbs-sr-only">

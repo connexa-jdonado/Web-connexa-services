@@ -9,7 +9,7 @@ export default function ProductosClient() {
   const navigate = useNavigate();
   const pageRef = useRef(null);
   const ctaRef = useRef(null);
-  const wfImgRef = useRef(null);
+  const wfVideoRef = useRef(null);
   const fsmImgRef = useRef(null);
 
   const tr = (es, en) => (lang === 'es' ? es : en);
@@ -20,7 +20,7 @@ export default function ProductosClient() {
     // Lo que ya está en pantalla queda visible; el resto anima al hacer scroll.
     const vh = window.innerHeight;
     els.forEach((el) => {
-      if (el.classList.contains('prod-wfb-image') || el.classList.contains('prod-fsm-image')) return;
+      if (el.classList.contains('prod-fsm-image')) return;
       const r = el.getBoundingClientRect();
       if (r.top < vh && r.bottom > 0) el.classList.add('visible');
     });
@@ -42,7 +42,7 @@ export default function ProductosClient() {
   }, []);
 
   useEffect(() => {
-    const targets = [wfImgRef.current, fsmImgRef.current].filter(Boolean);
+    const targets = [fsmImgRef.current].filter(Boolean);
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
         if (e.isIntersecting) {
@@ -54,6 +54,37 @@ export default function ProductosClient() {
     );
     targets.forEach((t) => io.observe(t));
     return () => io.disconnect();
+  }, []);
+
+  // Video de WFBuilder: se reproduce solo en pantalla; con reduced-motion queda la portada.
+  useEffect(() => {
+    const video = wfVideoRef.current;
+    if (!video) return;
+    video.muted = true;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let io;
+    const setup = () => {
+      io?.disconnect();
+      if (mq.matches) {
+        video.pause();
+        if (video.currentTime > 0) video.load();
+        return;
+      }
+      io = new IntersectionObserver(
+        ([e]) => {
+          if (e.isIntersecting && e.intersectionRatio >= 0.25) video.play().catch(() => {});
+          else video.pause();
+        },
+        { threshold: 0.25 }
+      );
+      io.observe(video);
+    };
+    setup();
+    mq.addEventListener('change', setup);
+    return () => {
+      io?.disconnect();
+      mq.removeEventListener('change', setup);
+    };
   }, []);
 
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -127,8 +158,8 @@ export default function ProductosClient() {
       </section>
 
       <style>{`
-        /* Reveal: el texto se ve antes de hidratar; las capturas no cambian */
-        .prod-page:not(.prod-anim) .fade-up:not(.prod-wfb-image):not(.prod-fsm-image) { opacity: 1; transform: none; }
+        /* Reveal: el texto y el video de WFBuilder se ven antes de hidratar; la captura de FSMTool no cambia */
+        .prod-page:not(.prod-anim) .fade-up:not(.prod-fsm-image) { opacity: 1; transform: none; }
 
         /* Contraste AA sobre el fondo gris del bloque WFBuilder */
         #prod-workflow .showcase-desc,
@@ -143,7 +174,7 @@ export default function ProductosClient() {
         .prod-ctas .btn-secondary:focus-visible { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(23,37,84,0.18); }
 
         @media (prefers-reduced-motion: reduce) {
-          .prod-page .fade-up:not(.prod-wfb-image):not(.prod-fsm-image) { opacity: 1; transform: none; transition: none; }
+          .prod-page .fade-up:not(.prod-fsm-image) { opacity: 1; transform: none; transition: none; }
           .prod-hero-svg g { animation: none !important; }
         }
 
@@ -199,12 +230,24 @@ export default function ProductosClient() {
         <div className="container" style={{ maxWidth: '100%', width: '100%' }}>
           <div className="showcase-grid mirror prod-wfb-layout" style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '0', padding: '48px 64px', marginTop: '40px' }}>
             <div className="fade-up d2 prod-wfb-image" style={{ maxWidth: '55%', marginLeft: '40px' }}>
-              <div className="browser-frame" ref={wfImgRef} style={{ opacity: 0 }}>
+              <div className="browser-frame">
                 <div className="browser-toolbar">
                   <div className="browser-dots"><span></span><span></span><span></span></div>
                   <div className="browser-address">newwfbuilder.fsmtool.com/workflows</div>
                 </div>
-                <img src="/assets/WFBuilder01.png" style={{ width: '100%', display: 'block', borderRadius: '12px', borderBottomLeftRadius: '12px', borderBottomRightRadius: '12px' }} alt="Workflow Builder canvas" />
+                <video
+                  ref={wfVideoRef}
+                  src="/assets/wfbuilder-loop.mp4"
+                  poster="/assets/wfbuilder-loop-poster.webp"
+                  muted
+                  loop
+                  playsInline
+                  preload="none"
+                  width={1920}
+                  height={1080}
+                  aria-label={tr('El asistente de IA de WFBuilder creando un trigger, un workflow y una orquestación a partir de un pedido en lenguaje natural', 'The WFBuilder AI assistant creating a trigger, a workflow and an orchestration from a natural-language request')}
+                  style={{ width: '100%', height: 'auto', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block', borderRadius: '12px', borderBottomLeftRadius: '12px', borderBottomRightRadius: '12px' }}
+                />
               </div>
             </div>
             <div className="showcase-text prod-wfb-text" style={{ alignSelf: 'flex-start', paddingTop: '0', flex: 1 }}>

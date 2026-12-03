@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Head } from 'vite-react-ssg';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Image, Link } from '@/lib/next-compat';
@@ -10,6 +10,7 @@ export default function ProductosClient() {
   const pageRef = useRef(null);
   const ctaRef = useRef(null);
   const wfVideoRef = useRef(null);
+  const [wfPlaying, setWfPlaying] = useState(false);
   const fsmImgRef = useRef(null);
 
   const tr = (es, en) => (lang === 'es' ? es : en);
@@ -56,36 +57,14 @@ export default function ProductosClient() {
     return () => io.disconnect();
   }, []);
 
-  // Video de WFBuilder: se reproduce solo en pantalla; con reduced-motion queda la portada.
-  useEffect(() => {
+  // Video de WFBuilder: muestra la portada con botón de play; al hacer clic se reproduce con controles nativos (sin autoplay ni loop).
+  const playWfVideo = () => {
     const video = wfVideoRef.current;
     if (!video) return;
-    video.muted = true;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let io;
-    const setup = () => {
-      io?.disconnect();
-      if (mq.matches) {
-        video.pause();
-        if (video.currentTime > 0) video.load();
-        return;
-      }
-      io = new IntersectionObserver(
-        ([e]) => {
-          if (e.isIntersecting && e.intersectionRatio >= 0.25) video.play().catch(() => {});
-          else video.pause();
-        },
-        { threshold: 0.25 }
-      );
-      io.observe(video);
-    };
-    setup();
-    mq.addEventListener('change', setup);
-    return () => {
-      io?.disconnect();
-      mq.removeEventListener('change', setup);
-    };
-  }, []);
+    setWfPlaying(true);
+    video.controls = true;
+    video.play().catch(() => {});
+  };
 
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
@@ -165,6 +144,26 @@ export default function ProductosClient() {
         #prod-workflow .showcase-desc,
         #prod-workflow .benefit-desc { color: var(--text-body); }
 
+        /* Botón de play centrado sobre la portada del video de WFBuilder */
+        .prod-wfb-video-wrap { position: relative; }
+        .prod-wfb-play {
+          position: absolute; top: 50%; left: 50%;
+          width: 76px; height: 76px; margin: -38px 0 0 -38px;
+          display: flex; align-items: center; justify-content: center;
+          border: 3px solid #fff; border-radius: 50%;
+          background: var(--accent); color: var(--primary);
+          box-shadow: 0 8px 24px rgba(23,37,84,0.28);
+          cursor: pointer; padding: 0;
+          transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+        }
+        .prod-wfb-play svg { margin-left: 4px; }
+        .prod-wfb-play:hover { transform: scale(1.06); }
+        .prod-wfb-play:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; transform: scale(1.06); }
+        @media (prefers-reduced-motion: reduce) {
+          .prod-wfb-play { transition: none; }
+          .prod-wfb-play:hover, .prod-wfb-play:focus-visible { transform: none; }
+        }
+
         /* Hover y foco de los CTA de producto (mismo aspecto que el hover anterior) */
         .prod-ctas .btn-primary,
         .prod-ctas .btn-secondary { transition: transform 0.2s ease, box-shadow 0.2s ease; }
@@ -235,19 +234,29 @@ export default function ProductosClient() {
                   <div className="browser-dots"><span></span><span></span><span></span></div>
                   <div className="browser-address">newwfbuilder.fsmtool.com/workflows</div>
                 </div>
-                <video
-                  ref={wfVideoRef}
-                  src="/assets/wfbuilder-loop.mp4"
-                  poster="/assets/wfbuilder-loop-poster.webp"
-                  muted
-                  loop
-                  playsInline
-                  preload="none"
-                  width={1920}
-                  height={1080}
-                  aria-label={tr('El asistente de IA de WFBuilder creando un trigger, un workflow y una orquestación a partir de un pedido en lenguaje natural', 'The WFBuilder AI assistant creating a trigger, a workflow and an orchestration from a natural-language request')}
-                  style={{ width: '100%', height: 'auto', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block', borderRadius: '12px', borderBottomLeftRadius: '12px', borderBottomRightRadius: '12px' }}
-                />
+                <div className="prod-wfb-video-wrap">
+                  <video
+                    ref={wfVideoRef}
+                    src="/assets/wfbuilder-video.mp4"
+                    poster="/assets/wfbuilder-video-poster.webp"
+                    playsInline
+                    preload="none"
+                    width={1920}
+                    height={1080}
+                    aria-label={tr('Cómo funciona WFBuilder: desde un pedido en lenguaje natural al asistente hasta la automatización funcionando en vivo', 'How WFBuilder works: from a natural-language request to the assistant through to the automation running live')}
+                    style={{ width: '100%', height: 'auto', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block', borderRadius: '12px', borderBottomLeftRadius: '12px', borderBottomRightRadius: '12px' }}
+                  />
+                  {!wfPlaying && (
+                    <button
+                      type="button"
+                      className="prod-wfb-play"
+                      onClick={playWfVideo}
+                      aria-label={tr('Reproducir video: cómo funciona WFBuilder', 'Play video: how WFBuilder works')}
+                    >
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
             <div className="showcase-text prod-wfb-text" style={{ alignSelf: 'flex-start', paddingTop: '0', flex: 1 }}>

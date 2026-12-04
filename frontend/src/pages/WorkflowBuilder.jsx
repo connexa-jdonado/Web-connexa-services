@@ -1182,34 +1182,34 @@ export default function WorkflowBuilderClient() {
         <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
           <div className="fade-up" style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 56px' }}>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '14px' }}>
-              {tr('¿Qué es Workflow Builder?', 'What is Workflow Builder?')}
+              {tr('¿Qué es WFBuilder?', 'What is WFBuilder?')}
             </div>
             <h2 className="wfb-what-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '42px', fontWeight: 800, color: 'var(--primary)', lineHeight: 1.15, margin: '0 0 18px 0' }}>
-              {tr('El motor de automatización para Oracle Field Service', 'The automation engine for Oracle Field Service')}
+              {tr('La plataforma que orquesta tu operación de campo', 'The platform that orchestrates your field operation')}
             </h2>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '17px', color: 'var(--text-body)', lineHeight: 1.75, margin: 0 }}>
               {tr(
-                'Una plataforma no-code que convierte los eventos de tu operación en procesos automáticos: escuchá lo que pasa en campo, aplicá tu lógica de negocio y ejecutá acciones en OFS y en todos tus sistemas — sin escribir una línea de código.',
-                'A no-code platform that turns your operation’s events into automatic processes: listen to what happens in the field, apply your business logic and execute actions in OFS and across all your systems — without writing a single line of code.'
+                'WFBuilder se ubica entre tu plataforma de field service y el resto de tus sistemas: recibe cada evento de la operación, decide qué hacer y actúa con workflows y agentes de IA que tú controlas.',
+                'WFBuilder sits between your field service platform and the rest of your systems: it receives every operational event, decides what to do and acts through workflows and AI agents you control.'
               )}
             </p>
           </div>
           <div className="wfb-what-grid fade-up d1">
             {[
               {
-                icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></svg>,
-                t: tr('100% visual', '100% visual'),
-                d: tr('Arrastrá, conectá y publicá. El canvas es tu editor: cada flujo se entiende de un vistazo.', 'Drag, connect and publish. The canvas is your editor: every flow is clear at a glance.'),
-              },
-              {
-                icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /></svg>,
-                t: tr('Nativo de OFS', 'OFS native'),
-                d: tr('Triggers, eventos en tiempo real y +40 APIs de Oracle Field Service integrados de fábrica.', 'Real-time triggers, events and +40 Oracle Field Service APIs built in.'),
+                icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></svg>,
+                t: tr('Middleware entre tus sistemas', 'Middleware between your systems'),
+                d: tr('Conecta tu plataforma de field service, por ejemplo Oracle Field Service, con tus APIs, bases de datos y canales como Teams o WhatsApp.', 'Connects your field service platform, such as Oracle Field Service, with your APIs, databases and channels like Teams or WhatsApp.'),
               },
               {
                 icon: <svg width="22" height="19" viewBox="0 0 28 24" fill="none" aria-hidden="true"><path d="M16 1.5l.9 3.2 3.2.9-3.2.9L16 9.7l-.9-3.2-3.2-.9 3.2-.9z" fill="var(--accent)" stroke="var(--accent)" strokeWidth="0.4" strokeLinejoin="round" /><path d="M7 7l.6 2.2 2.2.6-2.2.6L7 12.6l-.6-2.2-2.2-.6 2.2-.6z" fill="var(--accent)" stroke="var(--accent)" strokeWidth="0.3" strokeLinejoin="round" opacity="0.65" /><path d="M21 14l.5 1.6 1.6.5-1.6.5L21 18.2l-.5-1.6-1.6-.5 1.6-.5z" fill="var(--accent)" stroke="var(--accent)" strokeWidth="0.3" strokeLinejoin="round" opacity="0.45" /></svg>,
-                t: tr('IA integrada', 'AI inside'),
-                d: tr('Describí el flujo en lenguaje natural o sumá nodos de IA que analizan y deciden por vos.', 'Describe your flow in natural language or add AI nodes that analyze and decide for you.'),
+                t: tr('Workflows y agentes de IA', 'Workflows and AI agents'),
+                d: tr('Los workflows ejecutan tus procesos ante cada evento; los agentes de IA vigilan la operación y actúan dentro de los permisos que les asignas.', 'Workflows run your processes on every event; AI agents watch the operation and act within the permissions you assign them.'),
+              },
+              {
+                icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="10" /></svg>,
+                t: tr('Control total', 'Full control'),
+                d: tr('Cada cambio pasa por aprobación y queda auditado, con historial de versiones, roles y permisos.', 'Every change goes through approval and is audited, with version history, roles and permissions.'),
               },
             ].map((p, i) => (
               <div key={i} className="wfb-what-card">

@@ -1143,6 +1143,7 @@ export default function WorkflowBuilderClient() {
         .wfb-how-chip--ai { background: rgba(113,177,54,0.12); border-color: rgba(113,177,54,0.4); color: var(--accent); }
         .wfb-how-connector { flex-shrink: 0; display: flex; align-items: center; padding: 0 2px; }
         .wfb-who-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .wfb-who-grid--two { grid-template-columns: repeat(2, 1fr); max-width: 960px; margin: 0 auto; }
         .wfb-who-card { background: #ffffff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
         @media (prefers-reduced-motion: reduce) { .wfb-how-dash { animation: none !important; } }
         @media (max-width: 1100px) {
@@ -1298,31 +1299,26 @@ export default function WorkflowBuilderClient() {
               {tr('¿Para quién es?', 'Who is it for?')}
             </div>
             <h2 className="wfb-who-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '42px', fontWeight: 800, color: 'var(--primary)', lineHeight: 1.15, margin: '0 0 18px 0' }}>
-              {tr('Pensado para los equipos que viven en OFS', 'Built for the teams that live in OFS')}
+              {tr('Para quien opera y para quien integra', 'For those who run the operation and those who integrate it')}
             </h2>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '17px', color: 'var(--text-body)', lineHeight: 1.75, margin: 0 }}>
               {tr(
-                'Si tu operación corre sobre Oracle Field Service, Workflow Builder le ahorra horas a cada rol del equipo.',
-                'If your operation runs on Oracle Field Service, Workflow Builder saves hours for every role on the team.'
+                'Operación pide lo que necesita en sus palabras; IT conserva el control de integraciones, permisos y auditoría.',
+                'Operations asks for what it needs in its own words; IT keeps control of integrations, permissions and audit.'
               )}
             </p>
           </div>
-          <div className="wfb-who-grid fade-up d1">
+          <div className="wfb-who-grid wfb-who-grid--two fade-up d1">
             {[
               {
                 icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>,
-                t: tr('Operaciones y supervisores', 'Operations & supervisors'),
-                d: tr('Notificaciones, escalados y reasignaciones automáticas, sin depender de IT. Enterate de lo que importa, cuando importa.', 'Automatic notifications, escalations and reassignments without depending on IT. Know what matters, when it matters.'),
-              },
-              {
-                icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>,
-                t: tr('Despacho y back-office', 'Dispatch & back-office'),
-                d: tr('La rutina se ejecuta sola: menos tareas repetitivas y más foco en las excepciones que mueven la operación.', 'Routine runs itself: fewer repetitive tasks and more focus on the exceptions that move the operation.'),
+                t: tr('Operación', 'Operations'),
+                d: tr('Describe lo que necesita, sin programar: avisos, reprogramaciones, escalados y procesos masivos. El asistente lo arma y queda listo para aprobar.', 'Describes what it needs, without coding: alerts, rescheduling, escalations and bulk processes. The assistant builds it, ready for approval.'),
               },
               {
                 icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>,
                 t: tr('IT e integraciones', 'IT & integrations'),
-                d: tr('Conectá OFS con el resto del stack vía webhooks y APIs, con autenticación segura y sin desarrollos a medida.', 'Connect OFS to the rest of your stack via webhooks and APIs, with secure authentication and no custom development.'),
+                d: tr('Integra la plataforma de field service con el resto de los sistemas, define roles y permisos, aprueba cambios y audita cada ejecución.', 'Integrates the field service platform with the rest of the systems, defines roles and permissions, approves changes and audits every run.'),
               },
             ].map((p, i) => (
               <div key={i} className="wfb-who-card">
@@ -1334,11 +1330,11 @@ export default function WorkflowBuilderClient() {
           </div>
           <div className="fade-up d2" style={{ textAlign: 'center', marginTop: '48px' }}>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--text-body)', margin: '0 0 4px 0' }}>
-              {tr('¿Usás Oracle Field Service?', 'Using Oracle Field Service?')}{' '}
-              <strong style={{ color: 'var(--primary)' }}>{tr('Entonces Workflow Builder es para tu equipo.', 'Then Workflow Builder is for your team.')}</strong>
+              {tr('¿Gestionas una operación de campo?', 'Running a field operation?')}{' '}
+              <strong style={{ color: 'var(--primary)' }}>{tr('Entonces WFBuilder es para tu equipo.', 'Then WFBuilder is for your team.')}</strong>
             </p>
             <a href="#demo" style={{ fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 600, color: 'var(--accent)', textDecoration: 'none' }}>
-              {tr('Agendá una demo →', 'Schedule a demo →')}
+              {tr('Agenda una demo →', 'Book a demo →')}
             </a>
           </div>
         </div>

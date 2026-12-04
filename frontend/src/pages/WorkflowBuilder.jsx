@@ -336,80 +336,7 @@ function SceneFormulario({ active, reduced, tr }) {
   );
 }
 
-// Capa de inteligencia — pipeline: eventos OFS → base de datos → agente LLM
-const INT_PIPE_DUR = [700, 500, 700, 500, 700, 500, 900];
 const INT_DEMO_DUR = [800, 900, 900, 1400, 2200, 800, 900, 900, 1400];
-
-function LlmPipeline({ active, reduced, tr }) {
-  const raw = useSceneLoop(active && !reduced, INT_PIPE_DUR, 2400);
-  const step = reduced ? INT_PIPE_DUR.length : raw;
-  const events = [
-    { g: '⚡', t: tr('Ruta iniciada · 08:15', 'Route started · 08:15') },
-    { g: '✓', t: tr('Actividad completada', 'Activity completed') },
-    { g: '▤', t: tr('Formulario guardado', 'Form saved') },
-  ];
-  const inserts = step >= 6 ? 3 : step >= 4 ? 2 : step >= 2 ? 1 : 0;
-  const counts = ['1.248.301', '1.248.302', '1.248.303', '1.248.304'];
-  const countsEn = ['1,248,301', '1,248,302', '1,248,303', '1,248,304'];
-  const conn = (delay) => (
-    <div className="wfb-int-conn" aria-hidden="true">
-      <svg width="46" height="14" viewBox="0 0 46 14" fill="none">
-        <line x1="0" y1="7" x2="38" y2="7" stroke="rgba(113,177,54,0.5)" strokeWidth="1.5" strokeDasharray="5 4" className="wfb-how-dash" style={{ animation: `dashFlow 2s linear ${delay}s infinite` }} />
-        <polygon points="38,3 46,7 38,11" fill="rgba(113,177,54,0.45)" />
-      </svg>
-    </div>
-  );
-  return (
-    <div className="wfb-int-pipe fade-up d1">
-      <div className="wfb-int-node">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>
-          <span style={{ fontFamily: 'var(--font-heading)', fontSize: '14px', fontWeight: 700, color: '#fff' }}>{tr('Eventos OFS', 'OFS Events')}</span>
-          <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-body)', fontSize: '10.5px', color: 'rgba(255,255,255,0.4)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>{tr('tiempo real', 'real time')}</span>
-        </div>
-        {events.map((e, i) => (
-          <div key={i} className="wfb-int-chip" style={rv(step >= i * 2 + 1, 6)}>
-            <span style={{ color: 'var(--accent)', flexShrink: 0 }}>{e.g}</span>{e.t}
-          </div>
-        ))}
-      </div>
-      {conn(0)}
-      <div className="wfb-int-node">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" /></svg>
-          <span style={{ fontFamily: 'var(--font-heading)', fontSize: '14px', fontWeight: 700, color: '#fff' }}>{tr('Base de datos', 'Database')}</span>
-        </div>
-        <div style={{ fontFamily: 'var(--font-heading)', fontSize: '26px', fontWeight: 800, color: 'var(--accent)', lineHeight: 1 }}>{tr(counts[inserts], countsEn[inserts])}</div>
-        <div style={{ fontFamily: 'var(--font-body)', fontSize: '11px', color: 'rgba(255,255,255,0.45)', margin: '4px 0 12px' }}>{tr('registros guardados', 'stored records')}</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          {[tr('actividades', 'activities'), tr('rutas', 'routes'), tr('recursos', 'resources'), tr('inventarios', 'inventory')].map((t, i) => (
-            <span key={i} style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', color: 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', padding: '3px 8px' }}>{t}</span>
-          ))}
-        </div>
-      </div>
-      {conn(0.4)}
-      <div className="wfb-int-node wfb-int-node--ai" style={{ boxShadow: step >= 7 ? '0 0 36px rgba(113,177,54,0.18)' : 'none', transition: 'box-shadow 0.25s ease-out' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <svg width="20" height="17" viewBox="0 0 28 24" fill="none" aria-hidden="true">
-            <path d="M16 1.5l.9 3.2 3.2.9-3.2.9L16 9.7l-.9-3.2-3.2-.9 3.2-.9z" fill="var(--accent)" stroke="var(--accent)" strokeWidth="0.4" strokeLinejoin="round" />
-            <path d="M7 7l.6 2.2 2.2.6-2.2.6L7 12.6l-.6-2.2-2.2-.6 2.2-.6z" fill="var(--accent)" stroke="var(--accent)" strokeWidth="0.3" strokeLinejoin="round" opacity="0.7" />
-            <path d="M21 14l.5 1.6 1.6.5-1.6.5L21 18.2l-.5-1.6-1.6-.5 1.6-.5z" fill="var(--accent)" stroke="var(--accent)" strokeWidth="0.3" strokeLinejoin="round" opacity="0.5" />
-          </svg>
-          <span style={{ fontFamily: 'var(--font-heading)', fontSize: '14px', fontWeight: 700, color: '#fff' }}>{tr('Agente de IA', 'AI Agent')}</span>
-          <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-body)', fontSize: '10.5px', fontWeight: 700, color: 'var(--accent)', letterSpacing: '0.1em' }}>LLM</span>
-        </div>
-        <div style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, marginBottom: '12px' }}>
-          {tr('Lee los datos, entiende el contexto de tu operación y responde al instante.', 'Reads the data, understands your operation’s context and answers instantly.')}
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          {[tr('consultas', 'queries'), tr('gráficos', 'charts'), tr('alertas', 'alerts')].map((t, i) => (
-            <span key={i} style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', fontWeight: 600, color: 'var(--accent)', background: 'rgba(113,177,54,0.1)', border: '1px solid rgba(113,177,54,0.3)', borderRadius: '999px', padding: '3px 10px' }}>✦ {t}</span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // Demo del agente: consultas en chat con gráficos generados sobre los datos
 function LlmDemo({ active, reduced, tr }) {
@@ -603,7 +530,7 @@ function HeroCanvas({ active, reduced, tr }) {
   );
 }
 
-// Demo E2E — historia interactiva: técnico → WF Builder → OFS, con capítulos clickeables
+// Demo E2E — historia interactiva: técnico → WFBuilder → field service, con capítulos clickeables
 const E2E_DUR = [900, 1700, 700, 900, 1000, 800, 1000, 900];
 const E2E_MSG_ES = 'Iniciar viaje';
 const E2E_MSG_EN = 'Start trip';
@@ -640,8 +567,8 @@ function E2EStory({ active, reduced, tr }) {
   const zone = (hot) => ({ opacity: step === 0 ? 0.5 : hot ? 1 : 0.5, transform: hot ? 'scale(1.02)' : 'scale(0.98)', transition: 'opacity 0.35s ease-out, transform 0.35s ease-out' });
   const chapters = [
     { n: '1', lbl: tr('Técnico', 'Technician'), jump: 1, on: z1Hot },
-    { n: '2', lbl: 'WF Builder', jump: 4, on: z2Hot },
-    { n: '3', lbl: 'OFS', jump: 7, on: z3Hot },
+    { n: '2', lbl: 'WFBuilder', jump: 4, on: z2Hot },
+    { n: '3', lbl: 'Field service', jump: 7, on: z3Hot },
   ];
   const miniNode = (on, glyph, title, sub) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: '9px', background: '#1e293b', border: `1px solid ${on ? 'rgba(113,177,54,0.65)' : 'rgba(255,255,255,0.12)'}`, borderRadius: '10px', padding: '9px 11px', boxShadow: on ? '0 0 20px rgba(113,177,54,0.18)' : 'none', transition: 'border-color 0.25s ease-out, box-shadow 0.25s ease-out' }}>
@@ -727,21 +654,21 @@ function E2EStory({ active, reduced, tr }) {
           </svg>
         </div>
 
-        {/* Zona 2 — WF Builder */}
+        {/* Zona 2 — WFBuilder */}
         <div className="wfb-e2e-zone" style={{ ...zone(z2Hot), minWidth: 0 }}>
           <div style={{ background: '#0d1426', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', padding: '14px', boxShadow: '0 18px 50px rgba(0,0,0,0.45)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '12px' }}>
               <svg width="15" height="13" viewBox="0 0 28 24" fill="none" aria-hidden="true"><path d="M16 1.5l.9 3.2 3.2.9-3.2.9L16 9.7l-.9-3.2-3.2-.9 3.2-.9z" fill="var(--accent)" stroke="var(--accent)" strokeWidth="0.4" strokeLinejoin="round" /></svg>
-              <span style={{ fontFamily: 'var(--font-heading)', fontSize: '12.5px', fontWeight: 700, color: '#fff' }}>Workflow Builder</span>
+              <span style={{ fontFamily: 'var(--font-heading)', fontSize: '12.5px', fontWeight: 700, color: '#fff' }}>WFBuilder</span>
               <span style={{ marginLeft: 'auto', width: '7px', height: '7px', borderRadius: '50%', background: z2Hot ? 'var(--accent)' : 'rgba(255,255,255,0.15)', transition: 'background 0.25s ease-out' }} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {miniNode(step >= 4, '⚡', 'Trigger', tr('Mensaje del técnico', 'Technician message'))}
-              {miniNode(step >= 5, '✦', tr('Nodo IA', 'AI Node'), tr('Entiende: iniciar viaje a #1234', 'Understands: start trip to #1234'))}
+              {miniNode(step >= 5, '✦', tr('Agente IA', 'AI agent'), tr('Entiende: iniciar viaje a #1234', 'Understands: start trip to #1234'))}
               {miniNode(step >= 6, '▶', tr('Acción', 'Action'), tr('Marcar actividad #1234 en camino', 'Mark activity #1234 en route'))}
             </div>
           </div>
-          <div style={{ textAlign: 'center', marginTop: '12px', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)' }}>{tr('Workflow Builder', 'Workflow Builder')}</div>
+          <div style={{ textAlign: 'center', marginTop: '12px', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)' }}>WFBuilder</div>
         </div>
 
         {/* Conector 2 */}
@@ -755,7 +682,7 @@ function E2EStory({ active, reduced, tr }) {
           </svg>
         </div>
 
-        {/* Zona 3 — OFS */}
+        {/* Zona 3 — field service del cliente (OFS como ejemplo) */}
         <div className="wfb-e2e-zone" style={{ ...zone(z3Hot), minWidth: 0 }}>
           <div style={{ background: '#0d1426', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', padding: '14px', boxShadow: '0 18px 50px rgba(0,0,0,0.45)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '12px' }}>
@@ -777,11 +704,11 @@ function E2EStory({ active, reduced, tr }) {
                 </div>
               ))}
               <div style={{ ...rv(step >= 7, 4), marginTop: '8px', fontFamily: 'var(--font-body)', fontSize: '10px', color: 'var(--accent)' }}>
-                ✦ {tr('Viaje iniciado por Workflow Builder · hace 1 s', 'Trip started by Workflow Builder · 1 s ago')}
+                ✦ {tr('Viaje iniciado por WFBuilder · hace 1 s', 'Trip started by WFBuilder · 1 s ago')}
               </div>
             </div>
           </div>
-          <div style={{ textAlign: 'center', marginTop: '12px', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)' }}>OFS</div>
+          <div style={{ textAlign: 'center', marginTop: '12px', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)' }}>{tr('Tu field service', 'Your field service')}</div>
         </div>
       </div>
 
@@ -789,7 +716,7 @@ function E2EStory({ active, reduced, tr }) {
       <div style={{ textAlign: 'center', marginTop: '28px' }}>
         <span style={{ ...rv(step >= 8, 6), display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(113,177,54,0.1)', border: '1px solid rgba(113,177,54,0.4)', borderRadius: '999px', padding: '8px 18px' }}>
           <span style={{ color: 'var(--accent)', fontSize: '13px' }}>✓</span>
-          <span style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', fontWeight: 600, color: '#fff' }}>{tr('De campo a OFS sin despacho manual — 2.1 s', 'From field to OFS with no manual dispatch — 2.1 s')}</span>
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', fontWeight: 600, color: '#fff' }}>{tr('Del campo a tu field service, sin despacho manual — 2.1 s', 'From the field to your field service, no manual dispatch — 2.1 s')}</span>
         </span>
       </div>
 
@@ -1393,7 +1320,83 @@ export default function WorkflowBuilderClient() {
         </div>
       </section>
 
-      {/* ── DEMO E2E — DEL TÉCNICO A OFS ── */}
+      {/* ── IA EN WFBUILDER ── */}
+      <style>{`
+        .wfb-int-demo { max-width: 860px; margin: 0 auto; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.07); }
+        .wfb-int-caps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1060px; margin: 48px auto 0; }
+        .wfb-int-cap { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 20px; display: flex; gap: 14px; align-items: flex-start; }
+        .wfb-int-cap-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(113,177,54,0.1); border: 1px solid rgba(113,177,54,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        @media (max-width: 768px) {
+          .wfb-llm-section { padding: 48px 20px !important; }
+          .wfb-int-caps { grid-template-columns: 1fr; }
+        }
+      `}</style>
+      <div
+        id="ia-layer"
+        className="wfb-llm-section"
+        style={{ width: '100%', background: 'linear-gradient(180deg, var(--primary) 0%, #0a1628 100%)', padding: '80px 60px', position: 'relative', overflow: 'hidden' }}
+      >
+        <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.07, pointerEvents: 'none' }} aria-hidden="true">
+          <defs>
+            <pattern id="dots-llm" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+              <circle cx="1" cy="1" r="1" fill="#71B136" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#dots-llm)" />
+        </svg>
+        <div style={{ position: 'absolute', width: '700px', height: '700px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(113,177,54,0.06) 0%, transparent 70%)', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'none' }} aria-hidden="true" />
+
+        <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative', zIndex: 2 }}>
+
+          {/* Intro */}
+          <div className="fade-up" style={{ textAlign: 'center', marginBottom: '64px' }}>
+            <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '14px' }}>
+              {tr('IA en WFBuilder', 'AI in WFBuilder')}
+            </div>
+            <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '44px', fontWeight: 800, color: '#fff', lineHeight: 1.1, margin: '0 0 16px 0' }}>
+              {tr('Una IA que arma, explica y vigila', 'AI that builds, explains and watches')}
+            </h2>
+            <p style={{ fontFamily: 'var(--font-body)', fontSize: '18px', color: 'rgba(255,255,255,0.6)', maxWidth: '620px', margin: '0 auto', lineHeight: 1.7 }}>
+              {tr(
+                'Tres tipos de IA trabajan juntos: el asistente general convierte un pedido en una automatización completa, los asistentes especialistas te ayudan con cada workflow y los agentes vigilan la operación con permisos acotados.',
+                'Three kinds of AI work together: the general assistant turns a request into a complete automation, specialist assistants help you with each workflow, and agents watch the operation with scoped permissions.'
+              )}
+            </p>
+          </div>
+
+          {/* Pilares de IA */}
+          <div className="wfb-int-caps fade-up d1">
+            {[
+              {
+                icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>,
+                t: tr('Asistente general', 'General assistant'),
+                d: tr('Un solo pedido en lenguaje natural crea el trigger, la suscripción al evento, el workflow, la orquestación y el mapeo de campos.', 'A single plain-language request creates the trigger, the event subscription, the workflow, the orchestration and the field mapping.'),
+              },
+              {
+                icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>,
+                t: tr('Asistentes especialistas', 'Specialist assistants'),
+                d: tr('Crean, explican y corrigen workflows y triggers. Pregúntales por qué algo falla o pídeles un ajuste puntual.', 'They create, explain and fix workflows and triggers. Ask them why something fails or request a specific change.'),
+              },
+              {
+                icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>,
+                t: tr('Agentes de IA', 'AI agents'),
+                d: tr('Vigilan la operación y actúan ante cada evento, solo con los permisos que les asignas.', 'They watch the operation and act on every event, only with the permissions you assign them.'),
+              },
+            ].map((c, i) => (
+              <div key={i} className="wfb-int-cap">
+                <div className="wfb-int-cap-icon">{c.icon}</div>
+                <div>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: '15px', fontWeight: 700, color: '#fff', marginBottom: '6px' }}>{c.t}</div>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: '13.5px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.65 }}>{c.d}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </div>
+
+      {/* ── DEMO E2E — AGENTE EN ACCIÓN ── */}
       <style>{`
         .wfb-e2e-stage { display: flex; align-items: center; justify-content: center; gap: 14px; max-width: 1240px; margin: 0 auto; }
         .wfb-e2e-zone { flex: 0 1 auto; min-width: 0; }
@@ -1433,15 +1436,15 @@ export default function WorkflowBuilderClient() {
         <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <div className="fade-up" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 56px' }}>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '14px' }}>
-              {tr('Chat inteligente para el técnico', 'Smart chat for the technician')}
+              {tr('Agentes en acción', 'Agents in action')}
             </div>
             <h2 className="wfb-e2e-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '42px', fontWeight: 800, color: '#fff', lineHeight: 1.15, margin: '0 0 18px 0' }}>
-              {tr('Del técnico en campo a OFS — sin tocar nada', 'From the field tech to OFS — hands-free')}
+              {tr('Del técnico en campo a tu field service, sin tocar nada', 'From the field technician to your field service, hands-free')}
             </h2>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '17px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.75, margin: 0 }}>
               {tr(
-                'Un técnico escribe un mensaje. Workflow Builder lo entiende, ejecuta la acción y deja OFS actualizado. Mirá la historia completa — o saltá a un capítulo.',
-                'A technician sends a message. Workflow Builder understands it, runs the action and updates OFS. Watch the full story — or jump to a chapter.'
+                'Un técnico escribe un mensaje. El agente lo entiende, ejecuta solo la acción que tiene permitida y deja tu field service actualizado. Mira la historia completa o salta a un capítulo.',
+                'A technician sends a message. The agent understands it, runs only the action it\'s allowed to and updates your field service. Watch the full story or jump to a chapter.'
               )}
             </p>
           </div>
@@ -1577,99 +1580,6 @@ export default function WorkflowBuilderClient() {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-
-        {/* ── BLOQUE 4.5: CAPA DE IA/LLM ── */}
-        <style>{`
-          .wfb-int-pipe { display: flex; align-items: stretch; justify-content: center; gap: 10px; margin-bottom: 56px; }
-          .wfb-int-node { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 20px; flex: 0 1 320px; min-width: 0; }
-          .wfb-int-node--ai { border-color: rgba(113,177,54,0.45); background: rgba(113,177,54,0.07); }
-          .wfb-int-conn { flex-shrink: 0; display: flex; align-items: center; padding: 0 2px; }
-          .wfb-int-chip { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 5px 12px; font-family: var(--font-body); font-size: 11.5px; color: rgba(255,255,255,0.75); margin-bottom: 7px; }
-          .wfb-int-demo { max-width: 860px; margin: 0 auto; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.07); }
-          .wfb-int-caps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1060px; margin: 48px auto 0; }
-          .wfb-int-cap { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 20px; display: flex; gap: 14px; align-items: flex-start; }
-          .wfb-int-cap-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(113,177,54,0.1); border: 1px solid rgba(113,177,54,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-          @media (max-width: 900px) {
-            .wfb-int-pipe { flex-direction: column; align-items: stretch; }
-            .wfb-int-conn { display: none; }
-            .wfb-int-node { flex: 1 1 auto; }
-          }
-          @media (max-width: 768px) {
-            .wfb-llm-section { padding: 48px 20px !important; }
-            .wfb-int-caps { grid-template-columns: 1fr; }
-          }
-        `}</style>
-        <div
-          id="ia-layer"
-          ref={llmRef}
-          className="wfb-llm-section"
-          style={{ width: '100%', background: 'linear-gradient(180deg, var(--primary) 0%, #0a1628 100%)', padding: '80px 60px', position: 'relative', overflow: 'hidden' }}
-        >
-          <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.07, pointerEvents: 'none' }} aria-hidden="true">
-            <defs>
-              <pattern id="dots-llm" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r="1" fill="#71B136" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#dots-llm)" />
-          </svg>
-          <div style={{ position: 'absolute', width: '700px', height: '700px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(113,177,54,0.06) 0%, transparent 70%)', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'none' }} aria-hidden="true" />
-
-          <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative', zIndex: 2 }}>
-
-            {/* Intro */}
-            <div className="fade-up" style={{ textAlign: 'center', marginBottom: '64px' }}>
-              <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '14px' }}>
-                {tr('CAPA DE INTELIGENCIA', 'INTELLIGENCE LAYER')}
-              </div>
-              <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '44px', fontWeight: 800, color: '#fff', lineHeight: 1.1, margin: '0 0 16px 0' }}>
-                {tr('Tu operación, entendida por IA', 'Your operation, understood by AI')}
-              </h2>
-              <p style={{ fontFamily: 'var(--font-body)', fontSize: '18px', color: 'rgba(255,255,255,0.6)', maxWidth: '620px', margin: '0 auto', lineHeight: 1.7 }}>
-                {tr(
-                  'Cada evento de campo queda guardado en tu base de datos. El agente de IA los lee, responde consultas en lenguaje natural y genera gráficos al instante — siempre sobre datos reales de tu operación.',
-                  'Every field event is stored in your database. The AI agent reads it, answers natural language questions and generates charts instantly — always on your operation’s real data.'
-                )}
-              </p>
-            </div>
-
-            {/* Pipeline: eventos → DB → LLM */}
-            <LlmPipeline active={llmVisible} reduced={reducedAnim} tr={tr} />
-
-            {/* Demo: chat con gráficos generados por el agente */}
-            <LlmDemo active={llmVisible} reduced={reducedAnim} tr={tr} />
-
-            {/* Capacidades */}
-            <div className="wfb-int-caps fade-up d3">
-              {[
-                {
-                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>,
-                  t: tr('Consultas en lenguaje natural', 'Natural language queries'),
-                  d: tr('Preguntale a tu operación como a un colega: horarios, estados, inventarios, rutas.', 'Ask your operation like a colleague: schedules, statuses, inventory, routes.'),
-                },
-                {
-                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="12" y1="20" x2="12" y2="10" /><line x1="18" y1="20" x2="18" y2="4" /><line x1="6" y1="20" x2="6" y2="16" /></svg>,
-                  t: tr('Gráficos al instante', 'Instant charts'),
-                  d: tr('Pedí un gráfico y el agente lo arma con datos en vivo: rutas, performance, SLA.', 'Ask for a chart and the agent builds it with live data: routes, performance, SLA.'),
-                },
-                {
-                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>,
-                  t: tr('Recomendaciones proactivas', 'Proactive recommendations'),
-                  d: tr('El agente vigila la operación y sugiere reasignaciones y alertas antes de que el problema ocurra.', 'The agent watches the operation and suggests reassignments and alerts before problems occur.'),
-                },
-              ].map((c, i) => (
-                <div key={i} className="wfb-int-cap">
-                  <div className="wfb-int-cap-icon">{c.icon}</div>
-                  <div>
-                    <div style={{ fontFamily: 'var(--font-heading)', fontSize: '15px', fontWeight: 700, color: '#fff', marginBottom: '6px' }}>{c.t}</div>
-                    <div style={{ fontFamily: 'var(--font-body)', fontSize: '13.5px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.65 }}>{c.d}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
           </div>
         </div>
 

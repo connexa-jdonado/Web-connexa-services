@@ -1639,6 +1639,79 @@ export default function WorkflowBuilderClient() {
           </div>
         </div>
 
+        {/* BLOQUE 3a: APIs DE ORACLE FIELD SERVICE (integración nativa; las demás plataformas, por API REST, webhook o base de datos) */}
+        <style>{`
+          .wfb-apis-grid--two { grid-template-columns: repeat(2, 1fr) !important; }
+          .wfb-apis-more-sum { list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; cursor: pointer; font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--primary); border-radius: 8px; }
+          .wfb-apis-more-sum::-webkit-details-marker { display: none; }
+          .wfb-apis-more-sum:focus-visible { outline: 2px solid #71B136; outline-offset: 3px; }
+          .wfb-apis-chev { flex-shrink: 0; transition: transform 0.2s ease-out; }
+          .wfb-apis-more[open] .wfb-apis-chev { transform: rotate(180deg); }
+          .wfb-apis-more[open] .wfb-apis-more-list { animation: wfbApisIn 0.2s ease-out; }
+          @keyframes wfbApisIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+          @media (prefers-reduced-motion: reduce) {
+            .wfb-apis-chev { transition: none; }
+            .wfb-apis-more[open] .wfb-apis-more-list { animation: none; }
+          }
+          @media (max-width: 768px) {
+            .wfb-apis-grid { grid-template-columns: 1fr !important; }
+            .wfb-apis-section { padding: 48px 20px !important; }
+          }
+        `}</style>
+        <div className="wfb-apis-section" style={{ width:'100%', background:'#F8FAFC', padding:'80px 60px' }}>
+          <div style={{ maxWidth:'1400px', margin:'0 auto' }}>
+            <div style={{ fontSize:'11px', color:'#71B136', fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', marginBottom:'12px' }}>{tr('Integración nativa · Oracle Field Service','Native integration · Oracle Field Service')}</div>
+            <h3 style={{ fontSize:'36px', fontWeight:800, color:'#172554', marginBottom:'16px' }}>{tr('93 APIs de Oracle Field Service, listas como nodos','93 Oracle Field Service APIs, ready as nodes')}</h3>
+            <p style={{ color:'#6B7280', fontSize:'16px', marginBottom:'48px' }}>{tr('Cada API está disponible como nodo en el editor y para el asistente: 74 en el nodo OFS Core y 19 en el nodo OFS Metadata. Y si usas otra plataforma, WFBuilder se conecta por API REST, webhook o base de datos.','Every API is available as a node in the editor and to the assistant: 74 in the OFS Core node and 19 in the OFS Metadata node. If you use another platform, WFBuilder connects via REST API, webhook or database.')}</p>
+            <div className="wfb-apis-grid wfb-apis-grid--two" style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'24px' }}>
+              {[
+                // OFS Core (74)
+                {cat:tr('Actividades','Activities'),items:['Get activities','Get an activity','Create an activity','Update an activity','Delete an activity','Get a file property','Set a file property','Delete a file property','Get submitted forms','Get resource preferences','Set resource preferences','Delete resource preferences','Where is my tech','Start','Start prework','Complete','Suspend','Cancel','Update to enroute','Update to notdone','Reopen','Stop travel','Delay','Move']},
+                {cat:tr('Vínculos de actividades','Activity links'),items:['Get linked activities','Get an activity link','Create an activity link','Update an activity link','Delete an activity link','Delete all activity links']},
+                {cat:tr('Inventarios de actividad','Activity inventories'),items:['Get customer inventories','Get installed inventories','Get deinstalled inventories','Get required inventories','Set required inventories','Delete required inventories']},
+                {cat:tr('Recursos','Resources'),items:['Get a resource','Get resources','Create or replace a resource','Update a resource','Get child resources','Get route','Activate route','Deactivate route','Get work skills','Add work skill','Delete work skill','Get work zones','Set work zone','Delete work zone','Get calendar view','Get work schedules','Set work schedule','Delete work schedule item','Find nearby activities','Get assistants','Get resources in area','Find resources for urgent assignment','Find matching resources','Get resource inventories']},
+                {cat:tr('Posiciones GPS','GPS positions'),items:['Get last known positions','Get position history','Set positions']},
+                {cat:tr('Inventarios','Inventories'),items:['Get an inventory','Create an inventory','Update an inventory','Delete an inventory','Install','Deinstall']},
+                {cat:tr('Usuarios','Users'),items:['Get a user','Get users','Create or replace a user','Update a user','Delete a user']},
+                // OFS Metadata (19): una línea por entidad; n = cantidad de APIs de la línea
+                {cat:tr('Metadatos','Metadata'),items:[['Work skills (Get, Create or replace, Delete)',3],['Work skill groups (Get, Create or replace, Delete)',3],['Work skill conditions (Get, Replace)',2],['Work zones (Get, Create, Create or replace)',3],['Activity types (Get, Create or replace)',2],['Activity type groups (Get, Create or replace)',2],['Resource types (Get)',1],['Inventory types (Get, Create or replace)',2],['Organizations (Get)',1]]},
+              ].map((card,i) => {
+                // Cada ítem cuenta como 1 API salvo que traiga su cantidad ([texto, n])
+                const rows = card.items.map((it) => (Array.isArray(it) ? { t: it[0], n: it[1] } : { t: it, n: 1 }));
+                const total = rows.reduce((a, r) => a + r.n, 0);
+                // Se muestran las filas que cubren las primeras 6 APIs; el resto va en el <details>
+                let acc = 0;
+                const cut = rows.findIndex((r) => (acc += r.n) >= 6) + 1 || rows.length;
+                const head = total > 6 ? rows.slice(0, cut) : rows;
+                const rest = total > 6 ? rows.slice(cut) : [];
+                const row = (r, j) => (
+                  <div key={j} style={{ display:'flex', alignItems:'center', gap:'8px', padding:'8px 0', borderBottom:'1px solid #F3F4F6', fontSize:'13px', color:'#6B7280' }}>
+                    <span style={{ width:'6px', height:'6px', borderRadius:'50%', background:'#71B136', flexShrink:0, display:'inline-block' }}/>{r.t}
+                  </div>
+                );
+                return (
+                  <div key={i} style={{ background:'white', borderRadius:'16px', padding:'28px', border:'1px solid #E5E7EB', boxShadow:'0 2px 8px rgba(0,0,0,0.04)' }}>
+                    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'20px' }}>
+                      <span style={{ fontSize:'16px', fontWeight:700, color:'#172554' }}>{card.cat}</span>
+                      <span style={{ background:'#F0FDF4', color:'#71B136', fontSize:'12px', fontWeight:600, padding:'4px 10px', borderRadius:'999px' }}>{total}</span>
+                    </div>
+                    {head.map(row)}
+                    {rest.length > 0 && (
+                      <details className="wfb-apis-more">
+                        <summary className="wfb-apis-more-sum">
+                          {tr(`Ver las ${total}`, `See all ${total}`)}
+                          <svg className="wfb-apis-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+                        </summary>
+                        <div className="wfb-apis-more-list">{rest.map((r, j) => row(r, j))}</div>
+                      </details>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
         {/* BLOQUE 3b: INTEGRACIONES */}
         <div className="wfb-eventos-section" style={{ width:'100%', background:'#0d1b3e', padding:'80px 60px' }}>
           <div style={{ maxWidth:'1400px', margin:'0 auto' }}>

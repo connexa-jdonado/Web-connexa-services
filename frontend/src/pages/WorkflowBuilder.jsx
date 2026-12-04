@@ -1561,6 +1561,66 @@ export default function WorkflowBuilderClient() {
           </div>
         </div>
 
+        {/* BLOQUE 4: PREGUNTAS FRECUENTES — acordeón nativo <details>/<summary> */}
+        <style>{`
+          .wfb-faq-list { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+          .wfb-faq-item { background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 16px; }
+          .wfb-faq-q { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 20px 24px; cursor: pointer; font-family: var(--font-heading); font-size: 17px; font-weight: 700; color: var(--primary); border-radius: 16px; }
+          .wfb-faq-q::-webkit-details-marker { display: none; }
+          .wfb-faq-q:focus-visible { outline: 2px solid #71B136; outline-offset: 3px; }
+          .wfb-faq-chev { flex-shrink: 0; transition: transform 0.2s ease-out; }
+          .wfb-faq-item[open] .wfb-faq-chev { transform: rotate(180deg); }
+          .wfb-faq-a { padding: 0 24px 22px; font-family: var(--font-body); font-size: 15px; color: var(--text-body); line-height: 1.7; }
+          .wfb-faq-item[open] .wfb-faq-a { animation: wfbFaqIn 0.2s ease-out; }
+          @keyframes wfbFaqIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+          @media (prefers-reduced-motion: reduce) {
+            .wfb-faq-chev { transition: none; }
+            .wfb-faq-item[open] .wfb-faq-a { animation: none; }
+          }
+          @media (max-width: 768px) {
+            .wfb-faq-section { padding: 56px 20px !important; }
+            .wfb-faq-title { font-size: 28px !important; }
+            .wfb-faq-q { padding: 16px 18px; font-size: 16px; }
+            .wfb-faq-a { padding: 0 18px 18px; }
+          }
+        `}</style>
+        <section id="preguntas-frecuentes" className="wfb-faq-section" style={{ width: '100%', background: '#ffffff', padding: '96px 60px' }}>
+          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+            <div className="fade-up" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 48px' }}>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '14px' }}>
+                {tr('Preguntas frecuentes', 'FAQ')}
+              </div>
+              <h2 className="wfb-faq-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '42px', fontWeight: 800, color: 'var(--primary)', lineHeight: 1.15, margin: 0 }}>
+                {tr('Lo que suelen preguntarnos', 'What people usually ask us')}
+              </h2>
+            </div>
+            <div className="wfb-faq-list fade-up d1">
+              {[
+                {
+                  q: tr('¿Necesito programar?', 'Do I need to code?'),
+                  a: tr('No. Describes lo que necesitas en lenguaje natural y el asistente lo arma. Si quieres, puedes ajustarlo en el editor visual.', 'No. You describe what you need in plain language and the assistant builds it. If you want, you can fine-tune it in the visual editor.'),
+                },
+                {
+                  q: tr('¿Funciona solo con Oracle Field Service?', 'Does it only work with Oracle Field Service?'),
+                  a: tr('No. Se conecta con tu plataforma de field service y con el resto de tus sistemas.', 'No. It connects to your field service platform and the rest of your systems.'),
+                },
+                {
+                  q: tr('¿Cómo se controla lo que hacen los agentes?', 'How do you control what agents do?'),
+                  a: tr('Cada agente actúa solo con los permisos que le asignas, y todo cambio pasa por aprobación y queda auditado.', 'Each agent acts only with the permissions you assign it, and every change goes through approval and is audited.'),
+                },
+              ].map((f, i) => (
+                <details key={i} className="wfb-faq-item">
+                  <summary className="wfb-faq-q">
+                    <span>{f.q}</span>
+                    <svg className="wfb-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+                  </summary>
+                  <div className="wfb-faq-a">{f.a}</div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* BLOQUE 5: CTA IA FINAL */}
         <div className="wfb-cta-section" style={{ width:'100%', background:'linear-gradient(135deg, #071428 0%, #172554 50%, #1a3a2a 100%)', padding:'80px 60px', textAlign:'center', position:'relative', overflow:'hidden' }}>
           <svg style={{ position:'absolute', inset:0, width:'100%', height:'100%', opacity:0.1 }} xmlns="http://www.w3.org/2000/svg">

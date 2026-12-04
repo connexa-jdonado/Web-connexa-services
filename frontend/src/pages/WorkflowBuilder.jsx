@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Head } from 'vite-react-ssg';
 import { useLang } from '@/context/LanguageContext';
+import { useDemoForm, invalidProps } from '@/lib/demoForm';
 
 const WB_CASOS = [
   {
@@ -877,7 +878,7 @@ export default function WorkflowBuilderClient() {
 
   const [activeCaso, setActiveCaso] = useState(0);
   const [activeTab, setActiveTab] = useState('constructor');
-  const [formSent, setFormSent] = useState(false);
+  const { sent: formSent, sending, error: formError, fieldErrors, handleSubmit } = useDemoForm({ servicio: 'Demo WFBuilder', interesLabel: 'Proceso a automatizar', casoLabel: 'Caso de uso' });
   const casosSectionRef = useRef(null);
   const caseRefs = useRef([]);
   const activeCasoRef = useRef(0);
@@ -1829,26 +1830,27 @@ export default function WorkflowBuilderClient() {
             <div className="form-right">
               <h3>{tr('Solicitá tu demo de Workflow Builder', 'Request your Workflow Builder demo')}</h3>
               {!formSent ? (
-                <form onSubmit={(e) => { e.preventDefault(); setFormSent(true); }}>
+                <form onSubmit={handleSubmit}>
                   <div className="form-row">
-                    <div className="form-group"><label>{tr('Nombre *','First name *')}</label><input type="text" placeholder={tr('Tu nombre','Your name')} required /></div>
-                    <div className="form-group"><label>{tr('Apellido *','Last name *')}</label><input type="text" placeholder={tr('Tu apellido','Your last name')} required /></div>
+                    <div className="form-group"><label htmlFor="wfb-demo-nombre">{tr('Nombre *','First name *')}</label><input id="wfb-demo-nombre" name="nombre" type="text" placeholder={tr('Tu nombre','Your name')} required {...invalidProps(fieldErrors, 'nombre')} /></div>
+                    <div className="form-group"><label htmlFor="wfb-demo-apellido">{tr('Apellido *','Last name *')}</label><input id="wfb-demo-apellido" name="apellido" type="text" placeholder={tr('Tu apellido','Your last name')} required {...invalidProps(fieldErrors, 'apellido')} /></div>
                   </div>
-                  <div className="form-group"><label>{tr('Empresa *','Company *')}</label><input type="text" placeholder={tr('Nombre de tu empresa','Your company name')} required /></div>
-                  <div className="form-group"><label>{tr('Email corporativo *','Corporate email *')}</label><input type="email" placeholder="tu@empresa.com" required /></div>
+                  <div className="form-group"><label htmlFor="wfb-demo-empresa">{tr('Empresa *','Company *')}</label><input id="wfb-demo-empresa" name="empresa" type="text" placeholder={tr('Nombre de tu empresa','Your company name')} required /></div>
+                  <div className="form-group"><label htmlFor="wfb-demo-email">{tr('Email corporativo *','Corporate email *')}</label><input id="wfb-demo-email" name="email" type="email" placeholder="tu@empresa.com" required {...invalidProps(fieldErrors, 'email')} /></div>
                   <div className="form-group">
-                    <label>{tr('¿Qué proceso querés automatizar?','What process do you want to automate?')}</label>
-                    <select>
+                    <label htmlFor="wfb-demo-interes">{tr('¿Qué proceso querés automatizar?','What process do you want to automate?')}</label>
+                    <select id="wfb-demo-interes" name="interes">
                       <option value="">{tr('Seleccioná una opción','Select an option')}</option>
-                      <option>{tr('Notificaciones automáticas','Automatic notifications')}</option>
-                      <option>{tr('Asignación automática de técnicos','Automatic technician assignment')}</option>
-                      <option>{tr('Escalados por SLA','SLA escalations')}</option>
-                      <option>{tr('Actualización de inventario','Inventory update')}</option>
-                      <option>{tr('Otro proceso','Other process')}</option>
+                      <option value="Notificaciones automáticas">{tr('Notificaciones automáticas','Automatic notifications')}</option>
+                      <option value="Asignación automática de técnicos">{tr('Asignación automática de técnicos','Automatic technician assignment')}</option>
+                      <option value="Escalados por SLA">{tr('Escalados por SLA','SLA escalations')}</option>
+                      <option value="Actualización de inventario">{tr('Actualización de inventario','Inventory update')}</option>
+                      <option value="Otro proceso">{tr('Otro proceso','Other process')}</option>
                     </select>
                   </div>
-                  <div className="form-group"><label>{tr('Contanos tu caso de uso','Tell us your use case')}</label><textarea placeholder={tr('Describí el proceso que querés automatizar...','Describe the process you want to automate...')}></textarea></div>
-                  <button type="submit" className="btn-primary form-submit">{tr('Solicitar demo gratuita →','Request free demo →')}</button>
+                  <div className="form-group"><label htmlFor="wfb-demo-caso">{tr('Contanos tu caso de uso','Tell us your use case')}</label><textarea id="wfb-demo-caso" name="caso" placeholder={tr('Describí el proceso que querés automatizar...','Describe the process you want to automate...')}></textarea></div>
+                  <button type="submit" className="btn-primary form-submit" disabled={sending}>{sending ? tr('Enviando…','Sending…') : tr('Solicitar demo gratuita →','Request free demo →')}</button>
+                  {formError && <p className="form-note" role="alert" style={{ color: '#b91c1c' }}>{formError === 'fields' ? tr('Revisa los campos marcados.','Please check the highlighted fields.') : tr('No se pudo enviar. Inténtalo de nuevo más tarde.','Could not send. Please try again later.')}</p>}
                   <p className="form-note">{tr('Tus datos están seguros. No enviamos spam.','Your data is safe. We don\'t send spam.')}</p>
                 </form>
               ) : (

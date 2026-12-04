@@ -53,7 +53,7 @@ export default function Footer() {
             <div className="footer-col-title">{f.products}</div>
             <ul className="footer-links">
               <li><Link to="/productos/fsmtool">FSMTool</Link></li>
-              <li><Link to="/productos/workflow-builder">Workflow Builder</Link></li>
+              <li><Link to="/productos/workflow-builder">WFBuilder</Link></li>
             </ul>
             <div className="footer-col-title" style={{ marginTop: 28 }}>{f.company}</div>
             <ul className="footer-links">

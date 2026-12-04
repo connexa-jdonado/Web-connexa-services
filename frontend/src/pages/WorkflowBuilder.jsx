@@ -1192,8 +1192,8 @@ export default function WorkflowBuilderClient() {
             </h2>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '17px', color: 'var(--text-body)', lineHeight: 1.75, margin: 0 }}>
               {tr(
-                'Una plataforma no-code que convierte los eventos de tu operación en procesos automáticos: escucha lo que pasa en campo, aplica tu lógica de negocio y ejecuta acciones en tu plataforma de field service y en todos tus sistemas — sin escribir una línea de código.',
-                'A no-code platform that turns your operation’s events into automatic processes: listen to what happens in the field, apply your business logic and execute actions in your field service platform and across all your systems — without writing a single line of code.'
+                'Una plataforma no-code que convierte los eventos de tu operación en procesos automáticos: escucha lo que pasa en campo, aplica tu lógica de negocio y ejecuta acciones en tu plataforma de field service y en todos tus sistemas, sin escribir una línea de código.',
+                'A no-code platform that turns your operation’s events into automatic processes: listen to what happens in the field, apply your business logic and execute actions in your field service platform and across all your systems, without writing a single line of code.'
               )}
             </p>
           </div>

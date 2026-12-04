@@ -616,10 +616,10 @@ function HeroCanvas({ active, reduced, tr }) {
       <span style={{ position: 'absolute', left: '61%', top: '57%', ...rv(step >= 3, 4), fontFamily: 'var(--font-body)', fontSize: '9.5px', fontWeight: 600, color: 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '999px', padding: '2px 8px', zIndex: 2 }}>{tr('estándar', 'standard')}</span>
 
       {/* Nodos */}
-      {node('t', ['3%', '38%'], step >= 1, step >= 4, ic.zap, 'Trigger · OFS', tr('Actividad completada', 'Activity completed'), step >= 4)}
+      {node('t', ['3%', '38%'], step >= 1, step >= 4, ic.zap, 'Trigger', tr('Actividad completada', 'Activity completed'), step >= 4)}
       {node('a', ['36%', '36.5%'], step >= 2, step >= 5, ic.ai, tr('Nodo IA', 'AI Node'), tr('Analiza y decide', 'Analyzes & decides'), step >= 6)}
       {node('s', ['65%', '12%'], step >= 3, step >= 6, ic.chat, 'Slack', tr('Notificar #vip', 'Notify #vip'), step >= 6)}
-      {node('o', ['65%', '62%'], step >= 3, step >= 6, ic.sync, 'OFS API', tr('Actualizar actividad', 'Update activity'), step >= 6)}
+      {node('o', ['65%', '62%'], step >= 3, step >= 6, ic.sync, 'Field service', tr('Actualizar actividad', 'Update activity'), step >= 6)}
 
       {/* Overlay superior */}
       <div style={{ position: 'absolute', top: '12px', left: '14px', right: '14px', display: 'flex', alignItems: 'center', gap: '8px', zIndex: 3 }}>
@@ -1053,9 +1053,8 @@ export default function WorkflowBuilderClient() {
           .wfb-hero-left    { flex: none !important; width: 100% !important; }
           .wfb-hero-right   { flex: none !important; width: 100% !important; display: none !important; }
           .wfb-hero-title   { font-size: 36px !important; }
-          .wfb-features-wrapper { padding: 24px 20px !important; }
-          .wfb-features-bar     { flex-wrap: wrap !important; gap: 16px !important; justify-content: flex-start !important; }
-          .wfb-feature-item     { flex: none !important; width: calc(50% - 8px) !important; padding: 0 8px !important; }
+          .wfb-hero-claim   { font-size: 19px !important; }
+          .wfb-hero-ctas    { flex-wrap: wrap !important; }
           .wfb-casos-container { overflow-x: hidden !important; width: 100% !important; }
           .wfb-caso-wrapper { flex-direction: column !important; width: 100% !important; overflow: hidden !important; min-height: auto !important; height: auto !important; }
           .wfb-caso-left    { width: 100% !important; padding: 32px 20px !important; box-sizing: border-box !important; }
@@ -1078,7 +1077,7 @@ export default function WorkflowBuilderClient() {
         @media (min-width: 769px) and (max-height: 760px) {
           .wfb-hero-layout { padding-top: 84px !important; padding-bottom: 24px !important; }
           .wfb-hero-title  { font-size: 40px !important; margin-bottom: 4px !important; }
-          .wfb-hero-title + div { font-size: 40px !important; margin-bottom: 8px !important; }
+          .wfb-hero-claim  { margin-bottom: 8px !important; }
         }
       `}</style>
       {/* ── HERO FULLSCREEN ── */}
@@ -1101,29 +1100,21 @@ export default function WorkflowBuilderClient() {
                 {tr('Impulsado por Inteligencia Artificial', 'Powered by Artificial Intelligence')}
               </span>
             </div>
-            <div className="wfb-hero-title" style={{ fontSize: '64px', fontWeight: 900, lineHeight: 1.05, color: 'white', marginBottom: '8px' }}>Workflow Builder</div>
-            <div style={{ fontSize: '64px', fontWeight: 900, color: '#71B136', marginBottom: '16px' }}><span style={{display:'inline-flex', alignItems:'center', gap:'12px', verticalAlign:'middle'}}><svg width="1em" height="0.85em" viewBox="0 0 28 24" fill="none" style={{display:'inline-block', verticalAlign:'middle'}}><path d="M16 1.5l.9 3.2 3.2.9-3.2.9L16 9.7l-.9-3.2-3.2-.9 3.2-.9z" fill="#71B136" stroke="#71B136" strokeWidth="0.4" strokeLinejoin="round"/><path d="M7 7l.6 2.2 2.2.6-2.2.6L7 12.6l-.6-2.2-2.2-.6 2.2-.6z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.65"/><path d="M21 14l.5 1.6 1.6.5-1.6.5L21 18.2l-.5-1.6-1.6-.5 1.6-.5z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.45"/></svg>AI</span></div>
-            <div style={{ fontSize: '22px', color: 'rgba(255,255,255,0.7)', fontWeight: 400, marginBottom: '24px', lineHeight: 1.5 }}>
-              {tr('Automatizá tus procesos Oracle Field Service sin código', 'Automate your Oracle Field Service processes without code')}
-            </div>
+            <h1 style={{ margin: 0 }}>
+              <span className="wfb-hero-title" style={{ display: 'block', fontSize: '64px', fontWeight: 900, lineHeight: 1.05, color: 'white', marginBottom: '8px' }}>WFBuilder<span className="wfbs-sr-only">: </span></span>
+              <span className="wfb-hero-claim" style={{ display: 'block', fontSize: '22px', color: 'rgba(255,255,255,0.7)', fontWeight: 400, marginBottom: '24px', lineHeight: 1.5 }}>
+                {tr('automatiza y gestiona tu operación de campo', 'automate and manage your field operation')}
+              </span>
+            </h1>
             <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.8, margin: '0 0 40px 0', maxWidth: '460px' }}>
-              {tr('Construí y ejecutá workflows programados sobre entidades de Oracle Field Service de forma visual y sencilla. Triggers, condiciones, acciones y notificaciones — todo sin código.', 'Build and execute scheduled workflows on Oracle Field Service entities visually and simply. Triggers, conditions, actions and notifications — all without code.')}
+              {tr('Describe en lenguaje natural lo que necesitas y WFBuilder lo automatiza. Crea workflows y agentes de IA que actúan ante cada evento, se conecta con tu plataforma de field service y con el resto de tus sistemas, con aprobación y auditoría en cada cambio.', 'Describe what you need in plain language and WFBuilder automates it. It creates workflows and AI agents that act on every event, connects to your field service platform and the rest of your systems, with approval and audit on every change.')}
             </p>
-            <div style={{ display: 'flex', gap: '40px', marginBottom: '48px' }}>
-              {[
-                { num: '+40', lbl: tr('APIs de OFS', 'OFS APIs') },
-                { num: '0',   lbl: tr('Líneas de código', 'Lines of code') },
-                { num: '99+', lbl: tr('Workflows activos', 'Active workflows') },
-              ].map((s, i) => (
-                <div key={i}>
-                  <div style={{ fontSize: '36px', fontWeight: 800, color: '#71B136' }}>{s.num}</div>
-                  <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>{s.lbl}</div>
-                </div>
-              ))}
-            </div>
-            <div style={{ display: 'flex', gap: '16px' }}>
-              <button onClick={() => scrollTo('demo')} style={{ background: 'transparent', color: 'white', border: '1px solid rgba(255,255,255,0.3)', padding: '16px 32px', borderRadius: '8px', fontSize: '15px', fontWeight: 400, cursor: 'pointer' }}>
-                {tr('Solicitar acceso', 'Request access')}
+            <div className="wfb-hero-ctas" style={{ display: 'flex', gap: '16px' }}>
+              <button type="button" className="btn-primary" onClick={() => scrollTo('demo')}>
+                {tr('Agendar demo', 'Book a demo')}
+              </button>
+              <button type="button" onClick={() => scrollTo('como-funciona')} style={{ background: 'transparent', color: 'white', border: '1px solid rgba(255,255,255,0.3)', padding: '16px 32px', borderRadius: '8px', fontSize: '15px', fontWeight: 400, cursor: 'pointer' }}>
+                {tr('Ver cómo funciona', 'See how it works')}
               </button>
             </div>
           </div>
@@ -1137,31 +1128,13 @@ export default function WorkflowBuilderClient() {
                   <div style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#FFBD2E' }} />
                   <div style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#28CA41' }} />
                   <div style={{ flex: 1, background: 'rgba(255,255,255,0.06)', borderRadius: '6px', height: '22px', margin: '0 12px', display: 'flex', alignItems: 'center', padding: '0 10px' }}>
-                    <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '11px' }}>newwfbuilder.fsmtool.com/workflows</span>
+                    <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '11px' }}>WFBuilder</span>
                   </div>
                 </div>
                 <HeroCanvas active={heroVisible} reduced={reducedAnim} tr={tr} />
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* ── FEATURES FRANJA ── */}
-      <div className="wfb-features-wrapper" style={{ background: '#0d1b3e', padding: '32px 60px' }}>
-        <div className="wfb-features-bar" style={{ display: 'flex', maxWidth: '1400px', margin: '0 auto' }}>
-          {[
-            { icon: <svg key="i0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71B136" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>, text: tr('Sin código — solo drag & drop', 'No code — just drag & drop') },
-            { icon: <svg key="i1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71B136" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>, text: tr('Editor visual de workflows', 'Visual workflow editor') },
-            { icon: <svg key="i2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71B136" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>, text: tr('+40 APIs de OFS nativas', '+40 native OFS APIs') },
-            { icon: <svg key="i3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71B136" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>, text: tr('Triggers en tiempo real', 'Real-time triggers') },
-            { icon: <svg key="i4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71B136" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>, text: tr('Slack, Teams, email integrado', 'Slack, Teams, email integrated') },
-          ].map((f, i) => (
-            <div key={i} className="wfb-feature-item" style={{ flex: 1, padding: '0 40px', display: 'flex', alignItems: 'center', gap: '12px', borderRight: i < 4 ? '1px solid rgba(255,255,255,0.08)' : 'none' }}>
-              {f.icon}
-              <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: '13px', fontWeight: 500 }}>{f.text}</span>
-            </div>
-          ))}
         </div>
       </div>
 

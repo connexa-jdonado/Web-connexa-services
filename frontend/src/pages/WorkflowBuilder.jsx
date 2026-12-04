@@ -64,13 +64,6 @@ const S2_DUR = [700, 900, 1000, 800];
 const S4_DUR = [500, 500, 750, 850, 700];
 const S5_DUR = [550, 550, 550, 500, 800, 600];
 
-const WB_TABS = [
-  { key: 'constructor', label: 'Constructor visual' },
-  { key: 'ejecuciones', label: 'Ejecuciones' },
-  { key: 'orquestaciones', label: 'Orquestaciones' },
-  { key: 'panel', label: 'Panel principal' },
-];
-
 const HOW_STEPS = [
   {
     titleEs: 'Lo pides', titleEn: 'You ask it',
@@ -751,7 +744,6 @@ export default function WorkflowBuilderClient() {
   const ctaRef = useRef(null);
 
   const [activeCaso, setActiveCaso] = useState(0);
-  const [activeTab, setActiveTab] = useState('constructor');
   const { sent: formSent, sending, error: formError, fieldErrors, handleSubmit } = useDemoForm({ servicio: 'Demo WFBuilder', interesLabel: 'Proceso a automatizar', casoLabel: 'Caso de uso' });
   const casosSectionRef = useRef(null);
   const caseRefs = useRef([]);
@@ -778,7 +770,7 @@ export default function WorkflowBuilderClient() {
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [lang, activeTab]);
+  }, [lang]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -899,9 +891,9 @@ export default function WorkflowBuilderClient() {
   return (
     <>
       <Head>
-        <title>Workflow Builder | Connexa Services</title>
-        <meta name="description" content="Workflow Builder — Constructor visual de flujos de trabajo para Oracle Field Service Cloud. Automatizá procesos OFSC sin escribir código." />
-        <meta name="keywords" content="Oracle Field Service, OFSC, Workflow Builder, Field Service Management, automatización OFSC, no-code" />
+        <title>WFBuilder | Automatiza tu operación de campo con IA</title>
+        <meta name="description" content="Describe lo que necesitas y WFBuilder lo automatiza: workflows y agentes de IA sobre tu plataforma de field service y tus sistemas, con aprobación y auditoría." />
+        <meta name="keywords" content="WFBuilder, Oracle Field Service, OFSC, Field Service Management, automatización de field service, agentes de IA, workflows, implementación OFSC" />
       </Head>
       <style>{`
         @keyframes blink { 50% { opacity: 0; } }
@@ -1633,14 +1625,14 @@ export default function WorkflowBuilderClient() {
               <svg width="1em" height="0.85em" viewBox="0 0 28 24" fill="none" style={{display:'inline-block', verticalAlign:'middle'}}><path d="M16 1.5l.9 3.2 3.2.9-3.2.9L16 9.7l-.9-3.2-3.2-.9 3.2-.9z" fill="#71B136" stroke="#71B136" strokeWidth="0.4" strokeLinejoin="round"/><path d="M7 7l.6 2.2 2.2.6-2.2.6L7 12.6l-.6-2.2-2.2-.6 2.2-.6z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.65"/><path d="M21 14l.5 1.6 1.6.5-1.6.5L21 18.2l-.5-1.6-1.6-.5 1.6-.5z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.45"/></svg>
             </div>
             <h2 className="wfb-cta-title" style={{ fontSize:'44px', fontWeight:900, color:'white', lineHeight:1.2, maxWidth:'700px', margin:'0 auto 16px' }}>
-              {tr('Describí lo que necesitás.','Describe what you need.')}
+              {tr('Describe lo que necesitas.','Describe what you need.')}
               <br/>
-              <span style={{ color:'#71B136' }}>{tr('La IA lo construye por vos.','AI builds it for you.')}</span>
+              <span style={{ color:'#71B136' }}>{tr('WFBuilder lo automatiza.','WFBuilder automates it.')}</span>
             </h2>
-            <p style={{ color:'rgba(255,255,255,0.55)', fontSize:'18px', maxWidth:'500px', margin:'0 auto 40px', lineHeight:1.7 }}>{tr('Sin conocimiento técnico. Sin código. Solo describí tu proceso en lenguaje natural y el Asistente IA configura todo.','No technical knowledge. No code. Just describe your process in natural language and the AI Assistant configures everything.')}</p>
+            <p style={{ color:'rgba(255,255,255,0.55)', fontSize:'18px', maxWidth:'500px', margin:'0 auto 40px', lineHeight:1.7 }}>{tr('Con un solo pedido, el asistente crea el trigger, el workflow y el mapeo. Tú lo apruebas y empieza a actuar ante cada evento.','With a single request, the assistant creates the trigger, the workflow and the mapping. You approve it and it starts acting on every event.')}</p>
             <div style={{ display:'flex', justifyContent:'center', gap:'16px', flexWrap:'wrap' }}>
-              <a href="#demo" style={{ display:'inline-flex', alignItems:'center', background:'#71B136', color:'white', padding:'16px 40px', borderRadius:'8px', fontSize:'16px', fontWeight:600, textDecoration:'none' }}>{tr('Solicitar acceso','Request access')}</a>
-              <a href="#demo" style={{ display:'inline-flex', alignItems:'center', border:'1px solid rgba(255,255,255,0.3)', color:'white', padding:'16px 40px', borderRadius:'8px', fontSize:'16px', textDecoration:'none' }}>{tr('Ver demo','See demo')}</a>
+              <a href="#demo" style={{ display:'inline-flex', alignItems:'center', background:'#71B136', color:'white', padding:'16px 40px', borderRadius:'8px', fontSize:'16px', fontWeight:600, textDecoration:'none' }}>{tr('Agendar demo','Book a demo')}</a>
+              <a href="#casos-uso" style={{ display:'inline-flex', alignItems:'center', border:'1px solid rgba(255,255,255,0.3)', color:'white', padding:'16px 40px', borderRadius:'8px', fontSize:'16px', textDecoration:'none' }}>{tr('Ver casos de uso','See use cases')}</a>
             </div>
           </div>
         </div>
@@ -1652,16 +1644,16 @@ export default function WorkflowBuilderClient() {
           <div className="form-inner">
             <div className="form-left">
               <span className="section-label">{tr('Demo gratuita', 'Free demo')}</span>
-              <h2 dangerouslySetInnerHTML={{ __html: tr('Empezá a automatizar<br/>tu operación <em>OFSC hoy</em>', 'Start automating<br/>your <em>OFSC operation today</em>') }} />
-              <p>{tr('Agendá una demo. Te mostramos Workflow Builder construyendo un caso de uso real de tu operación.', "Schedule a demo. We'll show you Workflow Builder building a real use case from your operation.")}</p>
+              <h2 dangerouslySetInnerHTML={{ __html: tr('Empieza a automatizar<br/>tu <em>operación de campo hoy</em>', 'Start automating<br/>your <em>field operation today</em>') }} />
+              <p>{tr('Agenda una demo. Te mostramos cómo WFBuilder automatiza un caso real de tu operación a partir de un solo pedido.', "Book a demo. We'll show you how WFBuilder automates a real case from your operation with a single request.")}</p>
               <div className="form-trust">
-                {[tr('Sin costo. Sin compromiso.','No cost. No commitment.'), tr('Demo con tu caso de uso real en OFSC','Demo with your real OFSC use case'), tr('Respondemos en menos de 24hs hábiles','We respond in less than 24 business hours')].map((item, i) => (
+                {[tr('Sin costo. Sin compromiso.','No cost. No commitment.'), tr('Demo con un caso real de tu operación','Demo with a real case from your operation'), tr('Respondemos en menos de 24hs hábiles','We respond in less than 24 business hours')].map((item, i) => (
                   <div key={i} className="form-trust-item"><div className="form-trust-check"></div><span>{item}</span></div>
                 ))}
               </div>
             </div>
             <div className="form-right">
-              <h3>{tr('Solicitá tu demo de Workflow Builder', 'Request your Workflow Builder demo')}</h3>
+              <h3>{tr('Solicita tu demo de WFBuilder', 'Request your WFBuilder demo')}</h3>
               {!formSent ? (
                 <form onSubmit={handleSubmit}>
                   <div className="form-row">
@@ -1671,9 +1663,9 @@ export default function WorkflowBuilderClient() {
                   <div className="form-group"><label htmlFor="wfb-demo-empresa">{tr('Empresa *','Company *')}</label><input id="wfb-demo-empresa" name="empresa" type="text" placeholder={tr('Nombre de tu empresa','Your company name')} required /></div>
                   <div className="form-group"><label htmlFor="wfb-demo-email">{tr('Email corporativo *','Corporate email *')}</label><input id="wfb-demo-email" name="email" type="email" placeholder="tu@empresa.com" required {...invalidProps(fieldErrors, 'email')} /></div>
                   <div className="form-group">
-                    <label htmlFor="wfb-demo-interes">{tr('¿Qué proceso querés automatizar?','What process do you want to automate?')}</label>
+                    <label htmlFor="wfb-demo-interes">{tr('¿Qué proceso quieres automatizar?','What process do you want to automate?')}</label>
                     <select id="wfb-demo-interes" name="interes">
-                      <option value="">{tr('Seleccioná una opción','Select an option')}</option>
+                      <option value="">{tr('Selecciona una opción','Select an option')}</option>
                       <option value="Notificaciones automáticas">{tr('Notificaciones automáticas','Automatic notifications')}</option>
                       <option value="Asignación automática de técnicos">{tr('Asignación automática de técnicos','Automatic technician assignment')}</option>
                       <option value="Escalados por SLA">{tr('Escalados por SLA','SLA escalations')}</option>
@@ -1681,7 +1673,7 @@ export default function WorkflowBuilderClient() {
                       <option value="Otro proceso">{tr('Otro proceso','Other process')}</option>
                     </select>
                   </div>
-                  <div className="form-group"><label htmlFor="wfb-demo-caso">{tr('Contanos tu caso de uso','Tell us your use case')}</label><textarea id="wfb-demo-caso" name="caso" placeholder={tr('Describí el proceso que querés automatizar...','Describe the process you want to automate...')}></textarea></div>
+                  <div className="form-group"><label htmlFor="wfb-demo-caso">{tr('Cuéntanos tu caso de uso','Tell us your use case')}</label><textarea id="wfb-demo-caso" name="caso" placeholder={tr('Describe el proceso que quieres automatizar…','Describe the process you want to automate…')}></textarea></div>
                   <button type="submit" className="btn-primary form-submit" disabled={sending}>{sending ? tr('Enviando…','Sending…') : tr('Solicitar demo gratuita →','Request free demo →')}</button>
                   {formError && <p className="form-note" role="alert" style={{ color: '#b91c1c' }}>{formError === 'fields' ? tr('Revisa los campos marcados.','Please check the highlighted fields.') : tr('No se pudo enviar. Inténtalo de nuevo más tarde.','Could not send. Please try again later.')}</p>}
                   <p className="form-note">{tr('Tus datos están seguros. No enviamos spam.','Your data is safe. We don\'t send spam.')}</p>
@@ -1699,7 +1691,7 @@ export default function WorkflowBuilderClient() {
       </div>
 
       <button ref={ctaRef} className="cta-flotante" onClick={() => scrollTo('demo')}>
-        {tr('AGENDAR DEMO', 'SCHEDULE DEMO')}
+        {tr('AGENDAR DEMO', 'BOOK A DEMO')}
       </button>
     </>
   );

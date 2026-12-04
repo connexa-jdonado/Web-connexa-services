@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Head } from 'vite-react-ssg';
 import { useLang } from '@/context/LanguageContext';
 import { useDemoForm, invalidProps } from '@/lib/demoForm';
+import ProductHero from '@/components/ProductHero';
 
 const WB_CASOS = [
   {
@@ -1054,12 +1055,6 @@ export default function WorkflowBuilderClient() {
       <style>{`
         .wfb-triggers-grid--four { grid-template-columns: repeat(2, 1fr) !important; }
         @media (max-width: 768px) {
-          .wfb-hero-layout  { flex-direction: column !important; padding: 48px 20px !important; gap: 24px !important; }
-          .wfb-hero-left    { flex: none !important; width: 100% !important; }
-          .wfb-hero-right   { flex: none !important; width: 100% !important; display: none !important; }
-          .wfb-hero-title   { font-size: 36px !important; }
-          .wfb-hero-claim   { font-size: 19px !important; }
-          .wfb-hero-ctas    { flex-wrap: wrap !important; }
           .wfb-casos-container { overflow-x: hidden !important; width: 100% !important; }
           .wfb-caso-wrapper { flex-direction: column !important; width: 100% !important; overflow: hidden !important; min-height: auto !important; height: auto !important; }
           .wfb-caso-left    { width: 100% !important; padding: 32px 20px !important; box-sizing: border-box !important; }
@@ -1077,69 +1072,23 @@ export default function WorkflowBuilderClient() {
           .wfb-cta-title        { font-size: 28px !important; }
           .wfb-nav-dots         { display: none !important; }
         }
-        @media (min-width: 769px) and (max-height: 760px) {
-          .wfb-hero-layout { padding-top: 84px !important; padding-bottom: 24px !important; }
-          .wfb-hero-title  { font-size: 40px !important; margin-bottom: 4px !important; }
-          .wfb-hero-claim  { margin-bottom: 8px !important; }
-        }
       `}</style>
-      {/* ── HERO FULLSCREEN ── */}
-      <div ref={heroRef} style={{ width: '100%', minHeight: '100vh', background: 'linear-gradient(135deg, #0d1b3e 0%, #172554 60%, #1a3a2a 100%)', display: 'flex', alignItems: 'center', position: 'relative', overflow: 'hidden', padding: '0' }}>
-        <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.15 }}>
-          <defs>
-            <pattern id="dots" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
-              <circle cx="1" cy="1" r="1" fill="#71B136"/>
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#dots)"/>
-        </svg>
-        <div style={{ position: 'absolute', width: '600px', height: '600px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(113,177,54,0.12) 0%, transparent 70%)', top: '-100px', right: '20%', pointerEvents: 'none' }} />
-        <div className="wfb-hero-layout" style={{ display: 'flex', width: '100%', maxWidth: '1400px', margin: '0 auto', padding: '104px 60px', alignItems: 'center', gap: '80px', position: 'relative', zIndex: 2 }}>
-          {/* Columna izquierda 48% */}
-          <div className="wfb-hero-left" style={{ flex: '1 1 45%' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(113,177,54,0.12)', border: '1px solid rgba(113,177,54,0.3)', borderRadius: '999px', padding: '8px 18px', marginBottom: '32px' }}>
-              <svg width="1em" height="0.85em" viewBox="0 0 28 24" fill="none" style={{display:'inline-block', verticalAlign:'middle'}}><path d="M16 1.5l.9 3.2 3.2.9-3.2.9L16 9.7l-.9-3.2-3.2-.9 3.2-.9z" fill="#71B136" stroke="#71B136" strokeWidth="0.4" strokeLinejoin="round"/><path d="M7 7l.6 2.2 2.2.6-2.2.6L7 12.6l-.6-2.2-2.2-.6 2.2-.6z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.65"/><path d="M21 14l.5 1.6 1.6.5-1.6.5L21 18.2l-.5-1.6-1.6-.5 1.6-.5z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.45"/></svg>
-              <span style={{ color: '#71B136', fontSize: '12px', fontWeight: 600, letterSpacing: '0.08em' }}>
-                {tr('Impulsado por Inteligencia Artificial', 'Powered by Artificial Intelligence')}
-              </span>
-            </div>
-            <h1 style={{ margin: 0 }}>
-              <span className="wfb-hero-title" style={{ display: 'block', fontSize: '64px', fontWeight: 900, lineHeight: 1.05, color: 'white', marginBottom: '8px' }}>WFBuilder<span className="wfbs-sr-only">: </span></span>
-              <span className="wfb-hero-claim" style={{ display: 'block', fontSize: '22px', color: 'rgba(255,255,255,0.7)', fontWeight: 400, marginBottom: '24px', lineHeight: 1.5 }}>
-                {tr('automatiza y gestiona tu operación de campo', 'automate and manage your field operation')}
-              </span>
-            </h1>
-            <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.8, margin: '0 0 40px 0', maxWidth: '460px' }}>
-              {tr('Describe en lenguaje natural lo que necesitas y WFBuilder lo automatiza. Crea workflows y agentes de IA que actúan ante cada evento, se conecta con tu plataforma de field service y con el resto de tus sistemas, con aprobación y auditoría en cada cambio.', 'Describe what you need in plain language and WFBuilder automates it. It creates workflows and AI agents that act on every event, connects to your field service platform and the rest of your systems, with approval and audit on every change.')}
-            </p>
-            <div className="wfb-hero-ctas" style={{ display: 'flex', gap: '16px' }}>
-              <button type="button" className="btn-primary" onClick={() => scrollTo('demo')}>
-                {tr('Agendar demo', 'Book a demo')}
-              </button>
-              <button type="button" onClick={() => scrollTo('como-funciona')} style={{ background: 'transparent', color: 'white', border: '1px solid rgba(255,255,255,0.3)', padding: '16px 32px', borderRadius: '8px', fontSize: '15px', fontWeight: 400, cursor: 'pointer' }}>
-                {tr('Ver cómo funciona', 'See how it works')}
-              </button>
-            </div>
-          </div>
-          {/* Columna derecha 52% */}
-          <div className="wfb-hero-right" style={{ flex: '1 1 55%' }}>
-            <div style={{ width: '100%', position: 'relative', transform: 'perspective(1200px) rotateY(-4deg) rotateX(2deg)', transformStyle: 'preserve-3d' }}>
-              <div style={{ position: 'absolute', inset: '-20px', background: 'radial-gradient(ellipse, rgba(113,177,54,0.15) 0%, transparent 70%)', borderRadius: '20px', zIndex: 0 }} />
-              <div style={{ borderRadius: '14px', overflow: 'hidden', boxShadow: '0 50px 120px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08)', position: 'relative', zIndex: 1, background: '#0d1426' }}>
-                <div style={{ height: '40px', background: '#1e293b', display: 'flex', alignItems: 'center', padding: '0 16px', gap: '7px' }}>
-                  <div style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#FF5F57' }} />
-                  <div style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#FFBD2E' }} />
-                  <div style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#28CA41' }} />
-                  <div style={{ flex: 1, background: 'rgba(255,255,255,0.06)', borderRadius: '6px', height: '22px', margin: '0 12px', display: 'flex', alignItems: 'center', padding: '0 10px' }}>
-                    <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '11px' }}>WFBuilder</span>
-                  </div>
-                </div>
-                <HeroCanvas active={heroVisible} reduced={reducedAnim} tr={tr} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* ── HERO (componente compartido con FSMTool) ── */}
+      <ProductHero
+        heroRef={heroRef}
+        badgeIcon={<svg width="1em" height="0.85em" viewBox="0 0 28 24" fill="none" style={{display:'inline-block', verticalAlign:'middle'}}><path d="M16 1.5l.9 3.2 3.2.9-3.2.9L16 9.7l-.9-3.2-3.2-.9 3.2-.9z" fill="#71B136" stroke="#71B136" strokeWidth="0.4" strokeLinejoin="round"/><path d="M7 7l.6 2.2 2.2.6-2.2.6L7 12.6l-.6-2.2-2.2-.6 2.2-.6z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.65"/><path d="M21 14l.5 1.6 1.6.5-1.6.5L21 18.2l-.5-1.6-1.6-.5 1.6-.5z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.45"/></svg>}
+        badgeText={tr('Impulsado por Inteligencia Artificial', 'Powered by Artificial Intelligence')}
+        name="WFBuilder"
+        claim={tr('automatiza y gestiona tu operación de campo', 'automate and manage your field operation')}
+        description={tr('Describe en lenguaje natural lo que necesitas y WFBuilder lo automatiza. Crea workflows y agentes de IA que actúan ante cada evento, se conecta con tu plataforma de field service y con el resto de tus sistemas, con aprobación y auditoría en cada cambio.', 'Describe what you need in plain language and WFBuilder automates it. It creates workflows and AI agents that act on every event, connects to your field service platform and the rest of your systems, with approval and audit on every change.')}
+        primaryLabel={tr('Agendar demo', 'Book a demo')}
+        onPrimary={() => scrollTo('demo')}
+        secondaryLabel={tr('Ver cómo funciona', 'See how it works')}
+        onSecondary={() => scrollTo('como-funciona')}
+        urlLabel="WFBuilder"
+      >
+        <HeroCanvas active={heroVisible} reduced={reducedAnim} tr={tr} />
+      </ProductHero>
 
       {/* ── QUÉ ES / CÓMO FUNCIONA / PARA QUIÉN ── */}
       <style>{`

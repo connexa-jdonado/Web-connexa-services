@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Head } from 'vite-react-ssg';
 import { useLang } from '@/context/LanguageContext';
+import { useDemoForm, invalidProps } from '@/lib/demoForm';
 
 const FSM_CASOS = [
   { title: 'Reasignación masiva de órdenes', desc: 'Seleccioná cientos de órdenes y reasignálas a nuevos técnicos en segundos, sin hacerlo una por una.', metric: 'De 2 horas a 3 minutos' },
@@ -25,7 +26,7 @@ export default function FSMToolClient() {
   const [videoTitle, setVideoTitle] = useState(FSM_CASOS[0].title);
   const [videoOpacity, setVideoOpacity] = useState(1);
   const [activeTab, setActiveTab] = useState('actividades');
-  const [formSent, setFormSent] = useState(false);
+  const { sent: formSent, sending, error: formError, fieldErrors, handleSubmit } = useDemoForm({ servicio: 'Demo FSMTool', interesLabel: 'Uso de Oracle Field Service Cloud', casoLabel: 'Problema a resolver' });
 
   const tr = (es, en) => (lang === 'es' ? es : en);
 
@@ -382,26 +383,27 @@ export default function FSMToolClient() {
             <div className="form-right">
               <h3>{tr('Solicitá tu demo de FSMTool', 'Request your FSMTool demo')}</h3>
               {!formSent ? (
-                <form onSubmit={(e) => { e.preventDefault(); setFormSent(true); }}>
+                <form onSubmit={handleSubmit}>
                   <div className="form-row">
-                    <div className="form-group"><label>{tr('Nombre *','First name *')}</label><input type="text" placeholder={tr('Tu nombre','Your name')} required /></div>
-                    <div className="form-group"><label>{tr('Apellido *','Last name *')}</label><input type="text" placeholder={tr('Tu apellido','Your last name')} required /></div>
+                    <div className="form-group"><label htmlFor="fsm-demo-nombre">{tr('Nombre *','First name *')}</label><input id="fsm-demo-nombre" name="nombre" type="text" placeholder={tr('Tu nombre','Your name')} required {...invalidProps(fieldErrors, 'nombre')} /></div>
+                    <div className="form-group"><label htmlFor="fsm-demo-apellido">{tr('Apellido *','Last name *')}</label><input id="fsm-demo-apellido" name="apellido" type="text" placeholder={tr('Tu apellido','Your last name')} required {...invalidProps(fieldErrors, 'apellido')} /></div>
                   </div>
-                  <div className="form-group"><label>{tr('Empresa *','Company *')}</label><input type="text" placeholder={tr('Nombre de tu empresa','Your company name')} required /></div>
-                  <div className="form-group"><label>{tr('Email corporativo *','Corporate email *')}</label><input type="email" placeholder="tu@empresa.com" required /></div>
+                  <div className="form-group"><label htmlFor="fsm-demo-empresa">{tr('Empresa *','Company *')}</label><input id="fsm-demo-empresa" name="empresa" type="text" placeholder={tr('Nombre de tu empresa','Your company name')} required /></div>
+                  <div className="form-group"><label htmlFor="fsm-demo-email">{tr('Email corporativo *','Corporate email *')}</label><input id="fsm-demo-email" name="email" type="email" placeholder="tu@empresa.com" required {...invalidProps(fieldErrors, 'email')} /></div>
                   <div className="form-group">
-                    <label>{tr('¿Cómo usás Oracle Field Service Cloud?','How do you use Oracle Field Service Cloud?')}</label>
-                    <select>
+                    <label htmlFor="fsm-demo-interes">{tr('¿Cómo usás Oracle Field Service Cloud?','How do you use Oracle Field Service Cloud?')}</label>
+                    <select id="fsm-demo-interes" name="interes">
                       <option value="">{tr('Seleccioná una opción','Select an option')}</option>
-                      <option>Utilities</option>
-                      <option>{tr('Telecomunicaciones','Telecommunications')}</option>
-                      <option>{tr('Servicios de campo','Field services')}</option>
-                      <option>{tr('Logística','Logistics')}</option>
-                      <option>{tr('Otro','Other')}</option>
+                      <option value="Utilities">Utilities</option>
+                      <option value="Telecomunicaciones">{tr('Telecomunicaciones','Telecommunications')}</option>
+                      <option value="Servicios de campo">{tr('Servicios de campo','Field services')}</option>
+                      <option value="Logística">{tr('Logística','Logistics')}</option>
+                      <option value="Otro">{tr('Otro','Other')}</option>
                     </select>
                   </div>
-                  <div className="form-group"><label>{tr('¿Qué problema querés resolver?','What problem do you want to solve?')}</label><textarea placeholder={tr('Contanos tu caso de uso...','Tell us your use case...')}></textarea></div>
-                  <button type="submit" className="btn-primary form-submit">{tr('Solicitar demo gratuita →','Request free demo →')}</button>
+                  <div className="form-group"><label htmlFor="fsm-demo-caso">{tr('¿Qué problema querés resolver?','What problem do you want to solve?')}</label><textarea id="fsm-demo-caso" name="caso" placeholder={tr('Contanos tu caso de uso...','Tell us your use case...')}></textarea></div>
+                  <button type="submit" className="btn-primary form-submit" disabled={sending}>{sending ? tr('Enviando…','Sending…') : tr('Solicitar demo gratuita →','Request free demo →')}</button>
+                  {formError && <p className="form-note" role="alert" style={{ color: '#b91c1c' }}>{formError === 'fields' ? tr('Revisa los campos marcados.','Please check the highlighted fields.') : tr('No se pudo enviar. Inténtalo de nuevo más tarde.','Could not send. Please try again later.')}</p>}
                   <p className="form-note">{tr('Tus datos están seguros. No enviamos spam.','Your data is safe. We don\'t send spam.')}</p>
                 </form>
               ) : (

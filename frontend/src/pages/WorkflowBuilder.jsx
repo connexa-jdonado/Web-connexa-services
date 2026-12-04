@@ -66,30 +66,43 @@ const S5_DUR = [550, 550, 550, 500, 800, 600];
 
 const HOW_STEPS = [
   {
-    titleEs: 'Lo pides', titleEn: 'You ask it',
-    descEs: 'En tus palabras, como se lo dirías a alguien del equipo.',
-    descEn: 'In your own words, as you\'d tell a teammate.',
-    icon: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+    titleEs: 'Ocurre un evento', titleEn: 'An event occurs',
+    descEs: 'Una actividad se completa, un inventario cambia, un formulario se guarda.',
+    descEn: 'An activity completes, inventory changes, a form is saved.',
+    icon: <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />,
   },
   {
-    titleEs: 'La IA lo arma', titleEn: 'AI builds it',
-    descEs: 'El asistente crea el trigger, se suscribe al evento, arma el workflow, la orquestación y el mapeo de campos.',
-    descEn: 'The assistant creates the trigger, subscribes to the event, builds the workflow, the orchestration and the field mapping.',
+    titleEs: 'El trigger lo captura', titleEn: 'The trigger catches it',
+    descEs: 'WFBuilder lo recibe en tiempo real. Sin polling.',
+    descEn: 'WFBuilder receives it in real time. No polling.',
+    icon: <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="3" fill="var(--accent)" stroke="none" /></>,
+  },
+  {
+    titleEs: 'El workflow se ejecuta', titleEn: 'The workflow runs',
+    descEs: 'Condiciones y acciones — con un nodo de IA que analiza y decide.',
+    descEn: 'Conditions and actions — with an AI node that analyzes and decides.',
     icon: <><line x1="6" y1="3" x2="6" y2="15" /><circle cx="18" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M18 9a9 9 0 0 1-9 9" /></>,
   },
   {
-    titleEs: 'Tú lo apruebas', titleEn: 'You approve it',
-    descEs: 'Nada corre sin tu visto bueno. Después, actúa en segundos ante cada evento.',
-    descEn: 'Nothing runs without your approval. Then it acts in seconds on every event.',
-    icon: <><path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="10" /></>,
+    titleEs: 'Se integra con todo', titleEn: 'It integrates with everything',
+    descEs: 'Slack, Teams, email, webhooks, APIs y bases de datos.',
+    descEn: 'Slack, Teams, email, webhooks, APIs and databases.',
+    icon: <><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></>,
+  },
+  {
+    titleEs: 'Tu field service queda actualizado', titleEn: 'Your field service stays updated',
+    descEs: 'El resultado vuelve a tu plataforma de field service. Ciclo cerrado.',
+    descEn: 'The result goes back to your field service platform. Loop closed.',
+    icon: <><polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" /><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" /></>,
   },
 ];
 
-// Log del asistente: una línea por paso de HOW_STEPS (se recorren en paralelo)
 const HOW_LOG = [
-  { glyph: '✎', es: 'Pedido: «Cuando una actividad quede no realizada, reprográmala al próximo turno libre y avisa…»', en: 'Request: “When an activity is marked not done, reschedule it to the next free slot and notify…”' },
-  { glyph: '✦', es: 'Trigger creado · suscrito a «actividad no realizada» · workflow, orquestación y mapeo listos — pendiente de aprobación', en: 'Trigger created · subscribed to “activity not done” · workflow, orchestration and mapping ready — pending approval' },
-  { glyph: '✓', es: 'Aprobado · activo — actividad #4512 reprogramada a las 15:30; cliente avisado por WhatsApp y supervisor por Teams', en: 'Approved · live — activity #4512 rescheduled to 3:30 PM; customer notified on WhatsApp and supervisor on Teams' },
+  { glyph: '⚡', es: '14:32:05 · OFS — Actividad #4512 «Instalación fibra» completada', en: '14:32:05 · OFS — Activity #4512 “Fiber install” completed' },
+  { glyph: '◉', es: 'Trigger «Actividad completada» disparado — filtros verificados', en: 'Trigger “Activity completed” fired — filters verified' },
+  { glyph: '✦', es: 'Nodo IA: cliente VIP detectado → notificación prioritaria', en: 'AI node: VIP customer detected → priority notification' },
+  { glyph: '→', es: 'Slack #operaciones notificado · CRM actualizado vía API', en: 'Slack #operations notified · CRM updated via API' },
+  { glyph: '✓', es: 'OFS actualizado — ciclo completado en 1.2 s', en: 'OFS updated — cycle completed in 1.2 s' },
 ];
 
 // Reveal helper: opacity/transform según el paso de la escena
@@ -1019,8 +1032,9 @@ export default function WorkflowBuilderClient() {
         .wfb-how-chip { font-family: var(--font-body); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
         .wfb-how-chip--ai { background: rgba(113,177,54,0.12); border-color: rgba(113,177,54,0.4); color: var(--accent); }
         .wfb-how-connector { flex-shrink: 0; display: flex; align-items: center; padding: 0 2px; }
+        .wfb-how-loop { position: relative; max-width: 1160px; margin: 4px auto 0; }
+        .wfb-how-loopchip-m { display: none; }
         .wfb-who-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-        .wfb-who-grid--two { grid-template-columns: repeat(2, 1fr); max-width: 960px; margin: 0 auto; }
         .wfb-who-card { background: #ffffff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
         @media (prefers-reduced-motion: reduce) { .wfb-how-dash { animation: none !important; } }
         @media (max-width: 1100px) {
@@ -1035,6 +1049,8 @@ export default function WorkflowBuilderClient() {
           .wfb-how-connector { display: none !important; }
           .wfb-how-node { min-width: 0 !important; max-width: none !important; width: 100% !important; }
           .wfb-how-node--exec { min-width: 0 !important; }
+          .wfb-how-loop { display: none !important; }
+          .wfb-how-loopchip-m { display: inline-flex !important; }
         }
       `}</style>
 
@@ -1050,8 +1066,8 @@ export default function WorkflowBuilderClient() {
             </h2>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '17px', color: 'var(--text-body)', lineHeight: 1.75, margin: 0 }}>
               {tr(
-                'WFBuilder se ubica entre tu plataforma de field service y el resto de tus sistemas: recibe cada evento de la operación, decide qué hacer y actúa con workflows y agentes de IA que tú controlas.',
-                'WFBuilder sits between your field service platform and the rest of your systems: it receives every operational event, decides what to do and acts through workflows and AI agents you control.'
+                'Una plataforma no-code que convierte los eventos de tu operación en procesos automáticos: escucha lo que pasa en campo, aplica tu lógica de negocio y ejecuta acciones en tu plataforma de field service y en todos tus sistemas — sin escribir una línea de código.',
+                'A no-code platform that turns your operation’s events into automatic processes: listen to what happens in the field, apply your business logic and execute actions in your field service platform and across all your systems — without writing a single line of code.'
               )}
             </p>
           </div>
@@ -1096,15 +1112,15 @@ export default function WorkflowBuilderClient() {
         <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <div className="fade-up" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 56px' }}>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '14px' }}>
-              {tr('Cómo funciona', 'How it works')}
+              {tr('¿Cómo funciona?', 'How does it work?')}
             </div>
             <h2 className="wfb-how-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '42px', fontWeight: 800, color: '#fff', lineHeight: 1.15, margin: '0 0 18px 0' }}>
-              {tr('¿Cómo lo hace? Con un solo pedido.', 'How does it work? With a single request.')}
+              {tr('Del evento en campo a la acción, en segundos', 'From field event to action, in seconds')}
             </h2>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '17px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.75, margin: 0 }}>
               {tr(
-                'Nada de armar flujos paso a paso: describes el resultado que buscas y el asistente general se encarga del resto. Tú decides cuándo empieza a correr.',
-                'No more building flows step by step: you describe the outcome you want and the general assistant takes care of the rest. You decide when it starts running.'
+                'Un ciclo cerrado: tu field service dispara, WFBuilder orquesta, tus sistemas se enteran y tu field service queda actualizado. Sin intervención manual.',
+                'A closed loop: your field service fires, WFBuilder orchestrates, your systems are notified and your field service stays updated. No manual intervention.'
               )}
             </p>
           </div>
@@ -1123,18 +1139,18 @@ export default function WorkflowBuilderClient() {
                       </svg>
                     </div>
                   )}
-                  <div className={`wfb-how-node${active ? ' wfb-how-node--active' : ''}${i === 1 ? ' wfb-how-node--exec' : ''}`}>
+                  <div className={`wfb-how-node${active ? ' wfb-how-node--active' : ''}${i === 2 ? ' wfb-how-node--exec' : ''}`}>
                     <div className="wfb-how-step-num">{`0${i + 1}`}</div>
                     <div className="wfb-how-node-icon">
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{st.icon}</svg>
                     </div>
                     <div style={{ fontFamily: 'var(--font-heading)', fontSize: '15px', fontWeight: 700, color: '#fff', marginBottom: '6px' }}>{tr(st.titleEs, st.titleEn)}</div>
                     <div style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.55 }}>{tr(st.descEs, st.descEn)}</div>
-                    {i === 1 && (
+                    {i === 2 && (
                       <div className="wfb-how-chips">
-                        <span className="wfb-how-chip">Trigger</span>
-                        <span className="wfb-how-chip wfb-how-chip--ai">✦ Workflow</span>
-                        <span className="wfb-how-chip">{tr('Mapeo', 'Mapping')}</span>
+                        <span className="wfb-how-chip">{tr('Condición', 'Condition')}</span>
+                        <span className="wfb-how-chip wfb-how-chip--ai">{tr('✦ Nodo IA', '✦ AI node')}</span>
+                        <span className="wfb-how-chip">{tr('Acción', 'Action')}</span>
                       </div>
                     )}
                   </div>
@@ -1143,14 +1159,36 @@ export default function WorkflowBuilderClient() {
             })}
           </div>
 
+          {/* Arco de retorno — cierre del ciclo */}
+          <div className="wfb-how-loop" aria-hidden="true">
+            <svg width="100%" viewBox="0 0 1160 72" fill="none" style={{ display: 'block' }}>
+              <path d="M 1110 6 C 1110 58, 50 58, 50 6" stroke="rgba(113,177,54,0.45)" strokeWidth="1.5" strokeDasharray="7 5" className="wfb-how-dash" style={{ animation: 'dashFlow 1.6s linear infinite' }} />
+              <polygon points="42,16 50,2 58,16" fill="rgba(113,177,54,0.5)" />
+            </svg>
+            <div style={{ position: 'absolute', left: '50%', top: '34px', transform: 'translateX(-50%)', display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#0d1b3e', border: '1px solid rgba(113,177,54,0.35)', borderRadius: '999px', padding: '7px 18px', whiteSpace: 'nowrap' }}>
+              <span style={{ color: 'var(--accent)', fontSize: '13px' }}>↻</span>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.75)', letterSpacing: '0.04em' }}>
+                {tr('El resultado vuelve a tu field service — el ciclo se cierra solo', 'The result returns to your field service — the loop closes itself')}
+              </span>
+            </div>
+          </div>
+          <div style={{ textAlign: 'center', marginTop: '12px' }}>
+            <span className="wfb-how-loopchip-m" style={{ alignItems: 'center', gap: '8px', background: '#0d1b3e', border: '1px solid rgba(113,177,54,0.35)', borderRadius: '999px', padding: '7px 16px' }}>
+              <span style={{ color: 'var(--accent)', fontSize: '13px' }}>↻</span>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.75)' }}>
+                {tr('El resultado vuelve a tu field service — ciclo cerrado', 'The result returns to your field service — loop closed')}
+              </span>
+            </span>
+          </div>
+
           {/* Log de ejecución en vivo */}
           <div className="fade-up d2" style={{ maxWidth: '860px', margin: '48px auto 0', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 30px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.07)' }}>
             <div style={{ height: '38px', background: '#1e293b', display: 'flex', alignItems: 'center', padding: '0 16px', gap: '7px' }}>
               <div style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#FF5F57' }} />
               <div style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#FFBD2E' }} />
               <div style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#28CA41' }} />
-              <span style={{ marginLeft: '10px', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{tr('Asistente general', 'General assistant')}</span>
-              <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-body)', fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>wf: no-realizadas</span>
+              <span style={{ marginLeft: '10px', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{tr('Ejecución en vivo', 'Live run')}</span>
+              <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-body)', fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>wf: prioridad-vip</span>
             </div>
             <div style={{ background: '#0f172a', padding: '20px 24px' }}>
               {HOW_LOG.map((l, i) => {
@@ -1176,26 +1214,31 @@ export default function WorkflowBuilderClient() {
               {tr('¿Para quién es?', 'Who is it for?')}
             </div>
             <h2 className="wfb-who-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '42px', fontWeight: 800, color: 'var(--primary)', lineHeight: 1.15, margin: '0 0 18px 0' }}>
-              {tr('Para quien opera y para quien integra', 'For those who run the operation and those who integrate it')}
+              {tr('Pensado para los equipos que viven en su plataforma de field service', 'Built for the teams that live in their field service platform')}
             </h2>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '17px', color: 'var(--text-body)', lineHeight: 1.75, margin: 0 }}>
               {tr(
-                'Operación pide lo que necesita en sus palabras; IT conserva el control de integraciones, permisos y auditoría.',
-                'Operations asks for what it needs in its own words; IT keeps control of integrations, permissions and audit.'
+                'Si tu operación corre sobre una plataforma de field service, WFBuilder le ahorra horas a cada rol del equipo.',
+                'If your operation runs on a field service platform, WFBuilder saves hours for every role on the team.'
               )}
             </p>
           </div>
-          <div className="wfb-who-grid wfb-who-grid--two fade-up d1">
+          <div className="wfb-who-grid fade-up d1">
             {[
               {
                 icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>,
-                t: tr('Operación', 'Operations'),
-                d: tr('Describe lo que necesita, sin programar: avisos, reprogramaciones, escalados y procesos masivos. El asistente lo arma y queda listo para aprobar.', 'Describes what it needs, without coding: alerts, rescheduling, escalations and bulk processes. The assistant builds it, ready for approval.'),
+                t: tr('Operaciones y supervisores', 'Operations & supervisors'),
+                d: tr('Notificaciones, escalados y reasignaciones automáticas, sin depender de IT. Entérate de lo que importa, cuando importa.', 'Automatic notifications, escalations and reassignments without depending on IT. Know what matters, when it matters.'),
+              },
+              {
+                icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>,
+                t: tr('Despacho y back-office', 'Dispatch & back-office'),
+                d: tr('La rutina se ejecuta sola: menos tareas repetitivas y más foco en las excepciones que mueven la operación.', 'Routine runs itself: fewer repetitive tasks and more focus on the exceptions that move the operation.'),
               },
               {
                 icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>,
                 t: tr('IT e integraciones', 'IT & integrations'),
-                d: tr('Integra la plataforma de field service con el resto de los sistemas, define roles y permisos, aprueba cambios y audita cada ejecución.', 'Integrates the field service platform with the rest of the systems, defines roles and permissions, approves changes and audits every run.'),
+                d: tr('Conecta tu plataforma de field service con el resto del stack vía webhooks y APIs, con autenticación segura y sin desarrollos a medida.', 'Connect your field service platform to the rest of your stack via webhooks and APIs, with secure authentication and no custom development.'),
               },
             ].map((p, i) => (
               <div key={i} className="wfb-who-card">
@@ -1211,7 +1254,7 @@ export default function WorkflowBuilderClient() {
               <strong style={{ color: 'var(--primary)' }}>{tr('Entonces WFBuilder es para tu equipo.', 'Then WFBuilder is for your team.')}</strong>
             </p>
             <a href="#demo" style={{ fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 600, color: 'var(--accent)', textDecoration: 'none' }}>
-              {tr('Agenda una demo →', 'Book a demo →')}
+              {tr('Agenda una demo →', 'Schedule a demo →')}
             </a>
           </div>
         </div>

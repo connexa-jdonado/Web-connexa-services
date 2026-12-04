@@ -486,7 +486,7 @@ function HeroCanvas({ active, reduced, tr }) {
       {node('t', ['3%', '38%'], step >= 1, step >= 4, ic.zap, 'Trigger', tr('Actividad completada', 'Activity completed'), step >= 4)}
       {node('a', ['36%', '36.5%'], step >= 2, step >= 5, ic.ai, tr('Nodo IA', 'AI Node'), tr('Analiza y decide', 'Analyzes & decides'), step >= 6)}
       {node('s', ['65%', '12%'], step >= 3, step >= 6, ic.chat, 'Slack', tr('Notificar #vip', 'Notify #vip'), step >= 6)}
-      {node('o', ['65%', '62%'], step >= 3, step >= 6, ic.sync, 'Field service', tr('Actualizar actividad', 'Update activity'), step >= 6)}
+      {node('o', ['65%', '62%'], step >= 3, step >= 6, ic.sync, 'API', tr('Actualizar actividad', 'Update activity'), step >= 6)}
 
       {/* Overlay superior */}
       <div style={{ position: 'absolute', top: '12px', left: '14px', right: '14px', display: 'flex', alignItems: 'center', gap: '8px', zIndex: 3 }}>

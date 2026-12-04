@@ -6,55 +6,61 @@ import { useDemoForm, invalidProps } from '@/lib/demoForm';
 const WB_CASOS = [
   {
     num: '01',
-    titleEs: 'Automatización de actividades OFS', titleEn: 'OFS Activity Automation',
-    badgeEs: '✦ Automatización + IA', badgeEn: '✦ Automation + AI',
-    descEs: 'Recibí eventos de OFS en tiempo real, ejecutá acciones automáticas y notificá a Slack, Teams o sistemas externos sin escribir una línea de código.',
-    descEn: 'Receive OFS events in real time, execute automatic actions and notify Slack, Teams or external systems without writing a single line of code.',
+    titleEs: 'Reprogramar actividades no realizadas', titleEn: 'Reschedule activities marked not done',
+    badgeEs: '✦ Asistente general', badgeEn: '✦ General assistant',
+    descEs: 'Con un solo pedido, el asistente crea el trigger, el workflow y el mapeo: cada actividad no realizada se reprograma al próximo turno libre y el cliente recibe el aviso por WhatsApp.',
+    descEn: 'With a single request, the assistant creates the trigger, the workflow and the mapping: every activity marked not done is rescheduled to the next free slot and the customer is notified on WhatsApp.',
   },
   {
     num: '02',
-    titleEs: 'Agente de IA integrado', titleEn: 'Integrated AI Agent',
-    badgeEs: '✦ IA nativa', badgeEn: '✦ Native AI',
-    descEs: 'Conectá Slack, Teams o WhatsApp con OFS mediante un agente de IA. Consultá horarios, estados y datos de campo en lenguaje natural desde cualquier canal.',
-    descEn: 'Connect Slack, Teams or WhatsApp with OFS through an AI agent. Query schedules, statuses and field data in natural language from any channel.',
+    titleEs: 'Aviso al técnico por WhatsApp', titleEn: 'WhatsApp alert to the technician',
+    badgeEs: '✦ Agente de IA', badgeEn: '✦ AI agent',
+    descEs: 'Cuando una actividad se reprograma, un agente le envía al técnico asignado un WhatsApp con la nueva hora y los datos de la visita.',
+    descEn: 'When an activity is rescheduled, an agent sends the assigned technician a WhatsApp with the new time and the visit details.',
   },
   {
     num: '03',
-    titleEs: 'Backup de chats de Collaboration', titleEn: 'Collaboration Chat Backup',
-    badgeEs: '✦ Automatización', badgeEn: '✦ Automation',
-    descEs: 'Capturá todos los mensajes de OFS Collaboration automáticamente y guardalos en tu base de datos para auditoría y trazabilidad completa.',
-    descEn: 'Automatically capture all OFS Collaboration messages and store them in your database for complete audit and traceability.',
+    titleEs: 'Vigía de workflows', titleEn: 'Workflow watcher',
+    badgeEs: '✦ Agente de IA', badgeEn: '✦ AI agent',
+    descEs: 'Un agente vigila las ejecuciones, diagnostica cada falla y alerta al equipo en Teams con la causa y una sugerencia para resolverla.',
+    descEn: 'An agent watches every run, diagnoses each failure and alerts the team on Teams with the cause and a suggested fix.',
   },
   {
     num: '04',
-    titleEs: 'Alerta inteligente de inventarios', titleEn: 'Smart Inventory Alert',
-    badgeEs: '✦ IA disponible', badgeEn: '✦ AI available',
-    descEs: 'Detectá cuando un técnico no tiene el inventario requerido y enviá alertas instantáneas por Email, Slack o Teams al supervisor.',
-    descEn: 'Detect when a technician lacks required inventory and send instant alerts via Email, Slack or Teams to the supervisor.',
-  },
-  {
-    num: '05',
-    titleEs: 'Monitoreo de formularios', titleEn: 'Form Monitoring',
-    badgeEs: '✦ Automatización', badgeEn: '✦ Automation',
-    descEs: 'Cada vez que se guarda un formulario en OFS, enviá la información automáticamente a cualquier sistema externo vía webhook o API.',
-    descEn: 'Every time a form is saved in OFS, automatically send the information to any external system via webhook or API.',
+    titleEs: 'Ajuste masivo de duración', titleEn: 'Bulk duration update',
+    badgeEs: '✦ Proceso masivo', badgeEn: '✦ Bulk process',
+    descEs: 'Cada mañana, un workflow ajusta la duración de las actividades según su tipo. Lo que antes se editaba una por una ahora corre solo y queda auditado.',
+    descEn: 'Every morning, a workflow adjusts activity duration by type. What used to be edited one by one now runs on its own and is audited.',
   },
 ];
 
-const CASO1_TEXT = 'Crea un flujo que tome todas las actividades no programadas del recurso Buenos Aires y las programe para mañana';
-const CASO1_SEGS = [
-  { t: 'Crea un flujo que ', g: false },
-  { t: 'tome todas las actividades no programadas ', g: true },
-  { t: 'del recurso Buenos Aires y ', g: false },
-  { t: 'las programe para mañana', g: true },
+// Pedido de ejemplo del caso 01. El texto completo se arma uniendo los segmentos
+// (g = resaltado en verde), así la escritura carácter a carácter siempre coincide.
+const CASO1_SEGS_ES = [
+  { t: 'Cuando una actividad quede ', g: false },
+  { t: 'no realizada', g: true },
+  { t: ', ', g: false },
+  { t: 'reprográmala al próximo turno libre', g: true },
+  { t: ' y avisa al cliente por ', g: false },
+  { t: 'WhatsApp', g: true },
+  { t: ' y al supervisor por ', g: false },
+  { t: 'Teams', g: true },
 ];
-
-const CASO2_TEXT = 'Cuántas actividades tiene asignadas el recurso García para mañana en zona norte';
+const CASO1_SEGS_EN = [
+  { t: 'When an activity is marked ', g: false },
+  { t: 'not done', g: true },
+  { t: ', ', g: false },
+  { t: 'reschedule it to the next free slot', g: true },
+  { t: ' and notify the customer on ', g: false },
+  { t: 'WhatsApp', g: true },
+  { t: ' and the supervisor on ', g: false },
+  { t: 'Teams', g: true },
+];
+const segsText = (segs) => segs.map((x) => x.t).join('');
 
 // Duraciones (ms) de cada paso de las escenas animadas de los casos de uso
 const S1_DUR = [450, 450, 450, 450, 550, 450, 450, 450, 700];
 const S2_DUR = [700, 900, 1000, 800];
-const S3_DUR = [650, 500, 650, 500, 650, 500, 700];
 const S4_DUR = [500, 500, 750, 850, 700];
 const S5_DUR = [550, 550, 550, 500, 800, 600];
 
@@ -126,32 +132,36 @@ function WbsAiChip({ text }) {
 
 // Caso 01 — el prompt se escribe, el flujo se construye nodo a nodo y se ejecuta
 function SceneFlujo({ active, reduced, tr }) {
+  const segs = tr(CASO1_SEGS_ES, CASO1_SEGS_EN);
+  const text = segsText(segs);
   const [chars, setChars] = useState(0);
-  const typed = reduced || chars >= CASO1_TEXT.length;
+  const typed = reduced || chars >= text.length;
+  // Al cambiar de idioma con la escritura en curso, reinicia desde cero
+  useEffect(() => { setChars(0); }, [text]);
   useEffect(() => {
     if (reduced) return;
     if (!active) { setChars(0); return; }
-    if (chars < CASO1_TEXT.length) {
+    if (chars < text.length) {
       const t = setTimeout(() => setChars((c) => c + 1), 26);
       return () => clearTimeout(t);
     }
-  }, [active, chars, reduced]);
+  }, [active, chars, reduced, text]);
   const raw = useSceneLoop(active && !reduced && typed, S1_DUR, 2600);
   const step = reduced ? S1_DUR.length : raw;
   const nodes = [
-    { t: 'Trigger', d: tr('Actividad sin programar', 'Unscheduled activity') },
-    { t: tr('Condición', 'Condition'), d: tr('Recurso = Buenos Aires', 'Resource = Buenos Aires') },
-    { t: tr('Acción', 'Action'), d: tr('Programar → mañana', 'Schedule → tomorrow') },
-    { t: 'Slack', d: tr('Notificar #despacho', 'Notify #dispatch') },
+    { t: 'Trigger', d: tr('Actividad no realizada', 'Activity not done') },
+    { t: tr('Acción', 'Action'), d: tr('Reprogramar → próximo turno libre', 'Reschedule → next free slot') },
+    { t: 'WhatsApp', d: tr('Avisar al cliente', 'Notify the customer') },
+    { t: 'Teams', d: tr('Avisar al supervisor', 'Notify the supervisor') },
   ];
   return (
     <div style={{ background: '#0f172a', padding: '20px' }}>
-      <WbsHeader left={tr('Asistente IA — Constructor', 'AI Assistant — Builder')} right={<WbsAiChip text={tr('construyendo flujo', 'building flow')} />} />
+      <WbsHeader left={tr('Asistente general', 'General assistant')} right={<WbsAiChip text={tr('creando workflow', 'building workflow')} />} />
       <div style={{ border: '1px solid rgba(113,177,54,0.4)', borderRadius: '10px', padding: '14px 16px', marginBottom: '16px' }}>
         <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13.5px', lineHeight: 1.6, minHeight: '42px' }}>
           {(() => {
-            let rem = reduced ? CASO1_TEXT.length : chars;
-            return CASO1_SEGS.map((seg, si) => {
+            let rem = reduced ? text.length : chars;
+            return segs.map((seg, si) => {
               if (rem <= 0) return null;
               const show = seg.t.slice(0, rem);
               rem -= seg.t.length;
@@ -182,27 +192,27 @@ function SceneFlujo({ active, reduced, tr }) {
       </div>
       <div style={{ ...rv(step >= 9), marginTop: '16px', display: 'flex', alignItems: 'center', gap: '10px', background: 'rgba(113,177,54,0.1)', border: '1px solid rgba(113,177,54,0.35)', borderRadius: '10px', padding: '12px 14px' }}>
         <span style={{ color: 'var(--accent)', fontSize: '15px' }}>✓</span>
-        <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#fff' }}>{tr('12 actividades programadas para mañana — #despacho notificado', '12 activities scheduled for tomorrow — #dispatch notified')}</span>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#fff' }}>{tr('Trigger, workflow y mapeo listos — pendiente de aprobación', 'Trigger, workflow and mapping ready — pending approval')}</span>
       </div>
     </div>
   );
 }
 
-// Caso 02 — conversación con el agente de IA y respuesta con datos de OFS
+// Caso 02 — un agente avisa al técnico por WhatsApp cuando su actividad se reprograma
 function SceneAgente({ active, reduced, tr }) {
   const raw = useSceneLoop(active && !reduced, S2_DUR, 3000);
   const step = reduced ? S2_DUR.length : raw;
   const rows = [
-    ['08:30', tr('Instalación — Zona Norte', 'Install — North Zone')],
-    ['11:00', tr('Reparación — Zona Norte', 'Repair — North Zone')],
-    ['15:30', tr('Mantenimiento — Zona Norte', 'Maintenance — North Zone')],
+    ['15:30', tr('Nuevo horario (antes 10:00)', 'New time (was 10:00 AM)')],
+    ['ACT-4821', tr('Instalación de fibra', 'Fiber installation')],
+    [tr('Dir.', 'Addr.'), 'Av. Córdoba 1456'],
   ];
   return (
     <div style={{ background: '#0f172a', padding: '20px' }}>
-      <WbsHeader left="#operaciones · Slack" right={<WbsAiChip text={tr('Agente Connexa', 'Connexa Agent')} />} />
+      <WbsHeader left={tr('WhatsApp · técnico', 'WhatsApp · technician')} right={<WbsAiChip text={tr('Agente IA', 'AI agent')} />} />
       <div style={{ ...rv(step >= 1), display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
         <div style={{ maxWidth: '85%', background: 'rgba(255,255,255,0.08)', borderRadius: '12px 12px 2px 12px', padding: '10px 14px', fontFamily: 'var(--font-body)', fontSize: '13px', color: '#fff', lineHeight: 1.5 }}>
-          {tr('¿', '')}{tr(CASO2_TEXT, 'How many activities does resource García have tomorrow in the north zone')}?
+          ⚡ {tr('ACT-4821 reprogramada: 10:00 → 15:30', 'ACT-4821 rescheduled: 10:00 AM → 3:30 PM')}
         </div>
       </div>
       {!reduced && step === 2 && (
@@ -216,7 +226,7 @@ function SceneAgente({ active, reduced, tr }) {
         <span style={{ width: '26px', height: '26px', borderRadius: '8px', background: 'rgba(113,177,54,0.15)', border: '1px solid rgba(113,177,54,0.4)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)', fontSize: '12px', flexShrink: 0 }}>✦</span>
         <div style={{ flex: 1, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(113,177,54,0.3)', borderRadius: '2px 12px 12px 12px', padding: '12px 14px' }}>
           <p style={{ margin: '0 0 10px 0', fontFamily: 'var(--font-body)', fontSize: '13px', color: '#fff', lineHeight: 1.5 }}>
-            {tr('García tiene 3 actividades mañana en zona norte:', 'García has 3 activities tomorrow in the north zone:')}
+            {tr('Hola Carlos, tu actividad se reprogramó:', 'Hi Carlos, your activity was rescheduled:')}
           </p>
           {rows.map((r, i) => (
             <div key={i} style={{ display: 'flex', gap: '12px', padding: '6px 0', borderTop: '1px solid rgba(255,255,255,0.07)', fontFamily: 'var(--font-body)', fontSize: '12.5px' }}>
@@ -227,74 +237,24 @@ function SceneAgente({ active, reduced, tr }) {
         </div>
       </div>
       <div style={{ ...rv(step >= 4), marginTop: '14px', textAlign: 'right' }}>
-        <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>{tr('Datos en vivo de OFS · respondido en 0.9 s', 'Live OFS data · answered in 0.9 s')}</span>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>{tr('Enviado por WhatsApp · 0.9 s después del cambio', 'Sent on WhatsApp · 0.9 s after the change')}</span>
       </div>
     </div>
   );
 }
 
-// Caso 03 — los chats de Collaboration se respaldan en la base de datos
-function SceneBackup({ active, reduced, tr }) {
-  const raw = useSceneLoop(active && !reduced, S3_DUR, 2800);
-  const step = reduced ? S3_DUR.length : raw;
-  const msgs = [
-    ['García', tr('Llegué al sitio, cliente ausente', 'On site, customer absent'), '14:02'],
-    ['Supervisor', tr('Esperá 10 min y reintentá', 'Wait 10 min and retry'), '14:04'],
-    ['García', tr('Cliente llegó, iniciando instalación', 'Customer arrived, starting install'), '14:11'],
-  ];
-  return (
-    <div style={{ background: '#0f172a', padding: '20px' }}>
-      <WbsHeader left="OFS Collaboration" right={<WbsAiChip text={tr('backup automático', 'auto backup')} />} />
-      <div className="wbs-split">
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {msgs.map((m, i) => (
-            <div key={i} style={{ ...rv(step >= i * 2 + 1), marginBottom: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '9px 12px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginBottom: '3px' }}>
-                <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, color: 'var(--accent)' }}>{m[0]}</span>
-                <span style={{ fontFamily: 'var(--font-body)', fontSize: '10px', color: 'rgba(255,255,255,0.35)' }}>{m[2]}</span>
-              </div>
-              <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.45 }}>{m[1]}</div>
-            </div>
-          ))}
-        </div>
-        <svg className="wbs-split-conn" width="30" height="14" viewBox="0 0 30 14" fill="none" aria-hidden="true" style={{ flexShrink: 0, alignSelf: 'center' }}>
-          <line x1="0" y1="7" x2="22" y2="7" stroke="rgba(113,177,54,0.55)" strokeWidth="1.5" strokeDasharray="4 3" className="wfb-how-dash" style={{ animation: 'dashFlow 1.5s linear infinite' }} />
-          <polygon points="22,3 30,7 22,11" fill="rgba(113,177,54,0.5)" />
-        </svg>
-        <div style={{ flex: 1, minWidth: 0, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '10px' }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" /></svg>
-            <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.7)' }}>backup_collaboration</span>
-          </div>
-          {msgs.map((m, i) => (
-            <div key={i} style={{ ...rv(step >= i * 2 + 2, 4), display: 'flex', gap: '8px', padding: '5px 0', borderTop: '1px solid rgba(255,255,255,0.06)', fontFamily: 'var(--font-body)', fontSize: '10.5px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-              <span style={{ color: 'var(--accent)', fontWeight: 700, flexShrink: 0 }}>#{1042 + i}</span>
-              <span style={{ color: 'rgba(255,255,255,0.4)', flexShrink: 0 }}>{m[2]}</span>
-              <span style={{ color: 'rgba(255,255,255,0.65)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m[1]}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div style={{ ...rv(step >= 7), marginTop: '14px', display: 'flex', alignItems: 'center', gap: '10px', background: 'rgba(113,177,54,0.1)', border: '1px solid rgba(113,177,54,0.35)', borderRadius: '10px', padding: '10px 14px' }}>
-        <span style={{ color: 'var(--accent)', fontSize: '14px' }}>✓</span>
-        <span style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', color: '#fff' }}>{tr('3/3 mensajes respaldados — trazabilidad completa para auditoría', '3/3 messages backed up — full traceability for audit')}</span>
-      </div>
-    </div>
-  );
-}
-
-// Caso 04 — checklist de inventario con faltante que dispara la alerta
+// Caso 03 — el agente vigía detecta una ejecución fallida y alerta al equipo en Teams
 function SceneInventario({ active, reduced, tr }) {
   const raw = useSceneLoop(active && !reduced, S4_DUR, 2800);
   const step = reduced ? S4_DUR.length : raw;
   const items = [
-    [tr('ONT Router AX-200', 'ONT Router AX-200'), true],
-    [tr('Cable drop 50 m', 'Drop cable 50 m'), true],
-    [tr('Modem XR-500', 'Modem XR-500'), false],
+    [tr('Reprogramar no realizadas', 'Reschedule not done'), true],
+    [tr('Ajustar duración', 'Adjust duration'), true],
+    [tr('Asignar técnico', 'Assign technician'), false],
   ];
   return (
     <div style={{ background: '#0f172a', padding: '20px' }}>
-      <WbsHeader left={tr('Inventario — Van 24 · Téc. García', 'Inventory — Van 24 · Tech García')} right={<WbsAiChip text={tr('detección automática', 'auto detection')} />} />
+      <WbsHeader left={tr('Ejecuciones — hoy', 'Runs — today')} right={<WbsAiChip text={tr('Vigía de workflows', 'Workflow watcher')} />} />
       <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '6px 14px', marginBottom: '14px' }}>
         {items.map((it, i) => {
           const missing = !it[1];
@@ -303,7 +263,7 @@ function SceneInventario({ active, reduced, tr }) {
             <div key={i} style={{ ...rv(on, 4), display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '9px 0', borderTop: i > 0 ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
               <span style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', color: missing ? '#FF8A80' : 'rgba(255,255,255,0.8)' }}>{it[0]}</span>
               {missing ? (
-                <span style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.06em', color: '#FF8A80', background: 'rgba(255,95,87,0.12)', border: '1px solid rgba(255,95,87,0.35)', borderRadius: '999px', padding: '2px 9px', whiteSpace: 'nowrap' }}>{tr('FALTANTE', 'MISSING')}</span>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.06em', color: '#FF8A80', background: 'rgba(255,95,87,0.12)', border: '1px solid rgba(255,95,87,0.35)', borderRadius: '999px', padding: '2px 9px', whiteSpace: 'nowrap' }}>{tr('FALLA', 'FAILED')}</span>
               ) : (
                 <span style={{ color: 'var(--accent)', fontSize: '13px' }}>✓</span>
               )}
@@ -313,33 +273,33 @@ function SceneInventario({ active, reduced, tr }) {
       </div>
       <div style={{ ...rv(step >= 4), background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderLeft: '3px solid var(--accent)', borderRadius: '10px', padding: '12px 14px', marginBottom: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '5px' }}>
-          <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, color: '#fff' }}>Slack · #supervisores</span>
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, color: '#fff' }}>Teams · {tr('#operaciones-campo', '#field-operations')}</span>
           <span style={{ fontFamily: 'var(--font-body)', fontSize: '10px', color: 'rgba(255,255,255,0.35)' }}>{tr('ahora', 'now')}</span>
         </div>
         <div style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.5 }}>
-          ⚠ {tr('García sin Modem XR-500 para la actividad #4512 de las 09:30', 'García is missing Modem XR-500 for activity #4512 at 09:30')}
+          ⚠ {tr('Falla en «Asignar técnico»: timeout de la API (504). Sugerencia: reintentar en 5 min.', 'Failure in «Assign technician»: API timeout (504). Suggestion: retry in 5 min.')}
         </div>
       </div>
       <div style={{ ...rv(step >= 5), display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-        <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', color: 'rgba(255,255,255,0.45)' }}>{tr('+ copia por Email al supervisor de zona', '+ Email copy to the zone supervisor')}</span>
-        <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 600, color: 'var(--accent)' }}>{tr('Notificado en 0.8 s', 'Notified in 0.8 s')}</span>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', color: 'rgba(255,255,255,0.45)' }}>{tr('Diagnóstico del agente «Vigía de workflows»', 'Diagnosis by the «Workflow watcher» agent')}</span>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 600, color: 'var(--accent)' }}>{tr('Equipo avisado en 0.8 s', 'Team alerted in 0.8 s')}</span>
       </div>
     </div>
   );
 }
 
-// Caso 05 — el formulario se completa, se guarda y viaja al sistema externo
+// Caso 04 — se aprueba el ajuste masivo de duración por tipo y se aplica en el field service
 function SceneFormulario({ active, reduced, tr }) {
   const raw = useSceneLoop(active && !reduced, S5_DUR, 2800);
   const step = reduced ? S5_DUR.length : raw;
   const fields = [
-    [tr('Cliente', 'Customer'), 'María López'],
-    [tr('Dirección', 'Address'), 'Av. Córdoba 1180'],
-    [tr('Firma digital', 'Digital signature'), '✓'],
+    [tr('Instalación', 'Installation'), '90 min'],
+    [tr('Reparación', 'Repair'), '60 min'],
+    [tr('Otro tipo', 'Other type'), '45 min'],
   ];
   return (
     <div style={{ background: '#0f172a', padding: '20px' }}>
-      <WbsHeader left={tr('Formulario OFS — Acta de instalación', 'OFS Form — Install report')} right={<WbsAiChip text={tr('sync automático', 'auto sync')} />} />
+      <WbsHeader left={tr('Proceso masivo — Ajustar duración', 'Bulk process — Adjust duration')} right={<WbsAiChip text={tr('programado · 6:00', 'scheduled · 6:00 AM')} />} />
       <div className="wbs-s5">
         <div style={{ flex: '1 1 55%', minWidth: 0, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px 14px' }}>
           {fields.map((f, i) => (
@@ -352,12 +312,12 @@ function SceneFormulario({ active, reduced, tr }) {
           ))}
           <div style={{ marginTop: '12px', textAlign: 'right' }}>
             <span style={{ display: 'inline-block', background: step >= 4 ? 'var(--accent)' : 'rgba(113,177,54,0.25)', color: step >= 4 ? '#fff' : 'rgba(255,255,255,0.5)', borderRadius: '7px', padding: '7px 16px', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, transform: step === 4 ? 'scale(0.96)' : 'none', transition: 'background 0.2s ease-out, transform 0.15s ease-out' }}>
-              {step >= 4 ? tr('Guardado ✓', 'Saved ✓') : tr('Guardar', 'Save')}
+              {step >= 4 ? tr('Aprobado ✓', 'Approved ✓') : tr('Aprobar', 'Approve')}
             </span>
           </div>
         </div>
         <div className="wbs-s5-mid" style={{ flexShrink: 0, alignSelf: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-          <span style={{ ...rv(step >= 5, 0), fontFamily: 'var(--font-body)', fontSize: '10px', color: 'var(--accent)', background: 'rgba(113,177,54,0.1)', border: '1px solid rgba(113,177,54,0.35)', borderRadius: '6px', padding: '3px 8px', whiteSpace: 'nowrap' }}>{'{ form: #8841 }'}</span>
+          <span style={{ ...rv(step >= 5, 0), fontFamily: 'var(--font-body)', fontSize: '10px', color: 'var(--accent)', background: 'rgba(113,177,54,0.1)', border: '1px solid rgba(113,177,54,0.35)', borderRadius: '6px', padding: '3px 8px', whiteSpace: 'nowrap' }}>{'{ duration ×3 }'}</span>
           <svg width="34" height="14" viewBox="0 0 34 14" fill="none" aria-hidden="true">
             <line x1="0" y1="7" x2="26" y2="7" stroke="rgba(113,177,54,0.55)" strokeWidth="1.5" strokeDasharray="4 3" className="wfb-how-dash" style={{ animation: step >= 5 ? 'dashFlow 1.2s linear infinite' : 'none', opacity: step >= 5 ? 1 : 0.25, transition: 'opacity 0.25s ease-out' }} />
             <polygon points="26,3 34,7 26,11" fill="rgba(113,177,54,0.5)" />
@@ -365,12 +325,12 @@ function SceneFormulario({ active, reduced, tr }) {
         </div>
         <div style={{ flex: '1 1 32%', minWidth: 0, alignSelf: 'center', background: 'rgba(255,255,255,0.03)', border: `1px solid ${step >= 6 ? 'rgba(113,177,54,0.5)' : 'rgba(255,255,255,0.1)'}`, borderRadius: '10px', padding: '14px', textAlign: 'center', transition: 'border-color 0.25s ease-out' }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.75" aria-hidden="true" style={{ marginBottom: '6px' }}><rect x="2" y="2" width="20" height="8" rx="2" /><rect x="2" y="14" width="20" height="8" rx="2" /><line x1="6" y1="6" x2="6.01" y2="6" /><line x1="6" y1="18" x2="6.01" y2="18" /></svg>
-          <div style={{ fontFamily: 'var(--font-heading)', fontSize: '12px', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>{tr('Sistema legado / ERP', 'Legacy system / ERP')}</div>
-          <span style={{ ...rv(step >= 6, 4), display: 'inline-block', fontFamily: 'var(--font-body)', fontSize: '10.5px', fontWeight: 700, color: 'var(--accent)', background: 'rgba(113,177,54,0.12)', border: '1px solid rgba(113,177,54,0.4)', borderRadius: '999px', padding: '2px 10px' }}>200 OK</span>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: '12px', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>{tr('Tu field service', 'Your field service')}</div>
+          <span style={{ ...rv(step >= 6, 4), display: 'inline-block', fontFamily: 'var(--font-body)', fontSize: '10.5px', fontWeight: 700, color: 'var(--accent)', background: 'rgba(113,177,54,0.12)', border: '1px solid rgba(113,177,54,0.4)', borderRadius: '999px', padding: '2px 10px' }}>3/3 OK</span>
         </div>
       </div>
       <div style={{ ...rv(step >= 6), marginTop: '14px', textAlign: 'center' }}>
-        <span style={{ fontFamily: 'var(--font-body)', fontSize: '11.5px', color: 'rgba(255,255,255,0.45)' }}>{tr('Cada formulario guardado en OFS se sincroniza vía API — sin intervención manual', 'Every form saved in OFS syncs via API — no manual intervention')}</span>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: '11.5px', color: 'rgba(255,255,255,0.45)' }}>{tr('Cada mañana, la duración de cada actividad se ajusta según su tipo — sin editarlas una por una', 'Every morning, each activity’s duration is adjusted by type — no editing them one by one')}</span>
       </div>
     </div>
   );
@@ -1022,14 +982,11 @@ export default function WorkflowBuilderClient() {
         .wfb-dot-btn:focus-visible { outline: 2px solid #71B136; outline-offset: 3px; border-radius: 50%; }
         .wbs-flow { display: flex; align-items: stretch; gap: 6px; }
         .wbs-flow-node { flex: 1; min-width: 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; }
-        .wbs-split { display: flex; gap: 12px; align-items: stretch; }
         .wbs-s5 { display: flex; gap: 12px; align-items: stretch; }
         @media (max-width: 768px) {
           .wbs-flow { flex-wrap: wrap; gap: 8px; }
           .wbs-flow-conn { display: none; }
           .wbs-flow-node { flex: 1 1 calc(50% - 4px); min-width: calc(50% - 4px); }
-          .wbs-split { flex-direction: column; }
-          .wbs-split-conn { transform: rotate(90deg); margin: 2px auto; }
           .wbs-s5 { flex-direction: column; }
           .wbs-s5-mid { transform: rotate(90deg); margin: 2px auto; }
         }
@@ -1408,11 +1365,9 @@ export default function WorkflowBuilderClient() {
                     ) : idx === 1 ? (
                       <SceneAgente active={activeCaso === 1 && dotsVisible} reduced={reducedAnim} tr={tr} />
                     ) : idx === 2 ? (
-                      <SceneBackup active={activeCaso === 2 && dotsVisible} reduced={reducedAnim} tr={tr} />
-                    ) : idx === 3 ? (
-                      <SceneInventario active={activeCaso === 3 && dotsVisible} reduced={reducedAnim} tr={tr} />
+                      <SceneInventario active={activeCaso === 2 && dotsVisible} reduced={reducedAnim} tr={tr} />
                     ) : (
-                      <SceneFormulario active={activeCaso === 4 && dotsVisible} reduced={reducedAnim} tr={tr} />
+                      <SceneFormulario active={activeCaso === 3 && dotsVisible} reduced={reducedAnim} tr={tr} />
                     )}
                   </div>
                 </div>

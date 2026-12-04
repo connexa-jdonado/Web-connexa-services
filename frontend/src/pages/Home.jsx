@@ -145,10 +145,8 @@ export default function HomeClient() {
               <span style={{color:'#71B136', fontSize:'13px', fontWeight:600}}>{tr('WFBuilder', 'WFBuilder')}</span>
             </a>
             <span style={{display:'inline-flex', alignItems:'center', background:'rgba(113,177,54,0.12)', border:'1px solid rgba(113,177,54,0.3)', borderRadius:'999px', padding:'5px 14px'}}>
-              <svg width="38px" height="35px" viewBox="0 0 28 24" fill="none" style={{display:'inline-block', verticalAlign:'middle'}}>
-                <path d="M16 1.5l.9 3.2 3.2.9-3.2.9L16 9.7l-.9-3.2-3.2-.9 3.2-.9z" fill="#71B136" stroke="#71B136" strokeWidth="0.4" strokeLinejoin="round"/>
-                <path d="M7 7l.6 2.2 2.2.6-2.2.6L7 12.6l-.6-2.2-2.2-.6 2.2-.6z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.65"/>
-                <path d="M21 14l.5 1.6 1.6.5-1.6.5L21 18.2l-.5-1.6-1.6-.5 1.6-.5z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.45"/>
+              <svg width="38px" height="35px" viewBox="-8 -6 40 36" fill="none" stroke="#71B136" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{display:'inline-block', verticalAlign:'middle'}}>
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
               </svg>
               <span style={{color:'#71B136', fontSize:'13px', fontWeight:600}}>{tr('FSMTool', 'FSMTool')}</span>
             </span>
@@ -682,9 +680,9 @@ export default function HomeClient() {
             </div>
             <div className="product-card fade-up d2" onClick={() => router.push('/productos/fsmtool')} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && router.push('/productos/fsmtool')}>
               <div>
-                <div className="product-badge"><div className="product-badge-dot" /><span>{tr('Solución propia impultada por IA', 'AI powered custom solution')}</span></div>
+                <div className="product-badge"><div className="product-badge-dot" /><span>{tr('Solución propia para Oracle Field Service', 'Our own solution for Oracle Field Service')}</span></div>
                 <div className="product-name">FSMTool</div>
-                <p className="product-desc">{tr('Suite de herramientas avanzadas de administración para Oracle Field Service Cloud. Operaciones masivas, gestión de inventarios, actividades y recursos. Con IA integrada puedes ejecutar operaciones masivas describiendo lo que necesitas en lenguaje natural.', 'Advanced administration suite for Oracle Field Service Cloud. Bulk operations, inventory management, activities and resources. With integrated AI you can execute bulk operations by describing what you need in natural language.')}</p>
+                <p className="product-desc">{tr('Suite de herramientas avanzadas de administración para Oracle Field Service Cloud. Gestiona de forma masiva actividades, recursos e inventarios en OFS, sin procesarlos uno por uno.', 'Advanced administration suite for Oracle Field Service Cloud. Manage activities, resources and inventories in OFS in bulk, without processing them one by one.')}</p>
                 <div className="product-bullets">
                   <div className="product-bullet">{tr('Gestión masiva de actividades y recursos', 'Bulk management of activities and resources')}</div>
                   <div className="product-bullet">{tr('Gestión completa de inventarios', 'Complete inventory management')}</div>

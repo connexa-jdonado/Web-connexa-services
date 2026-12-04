@@ -2,6 +2,9 @@ import { useEffect, useRef } from 'react';
 import { Head } from 'vite-react-ssg';
 import { dynamic, Image, Link, useRouter } from '@/lib/next-compat';
 import { useLang } from '@/context/LanguageContext';
+import WfbuilderShowcase from '@/components/WfbuilderShowcase';
+import WfbuilderCardAnim from '@/components/WfbuilderCardAnim';
+import FsmtoolCardAnim from '@/components/FsmtoolCardAnim';
 
 const ParticlesCanvas = dynamic(
   () => import('@/components/ParticlesCanvas'),
@@ -133,14 +136,14 @@ export default function HomeClient() {
             {tr('Desarrollamos soluciones propias con Inteligencia Artificial para optimizar cada operación de campo.', 'We develop proprietary solutions with Artificial Intelligence to optimize every field operation.')}
           </p>
           <div style={{display:'flex', gap:'12px', flexWrap:'wrap', marginTop:'8px'}}>
-            <span style={{display:'inline-flex', alignItems:'center',  background:'rgba(113,177,54,0.12)', border:'1px solid rgba(113,177,54,0.3)', borderRadius:'999px', padding:'5px 14px'}}>
+            <a href="#wfbuilder" className="hero-pill-link" onClick={(e) => { e.preventDefault(); scrollTo('wfbuilder'); }} style={{display:'inline-flex', alignItems:'center',  background:'rgba(113,177,54,0.12)', border:'1px solid rgba(113,177,54,0.3)', borderRadius:'999px', padding:'5px 14px', textDecoration:'none', cursor:'pointer'}}>
               <svg width="38px" height="35px" viewBox="0 0 28 24" fill="none" style={{display:'inline-block', verticalAlign:'middle'}}>
                 <path d="M16 1.5l.9 3.2 3.2.9-3.2.9L16 9.7l-.9-3.2-3.2-.9 3.2-.9z" fill="#71B136" stroke="#71B136" strokeWidth="0.4" strokeLinejoin="round"/>
                 <path d="M7 7l.6 2.2 2.2.6-2.2.6L7 12.6l-.6-2.2-2.2-.6 2.2-.6z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.65"/>
                 <path d="M21 14l.5 1.6 1.6.5-1.6.5L21 18.2l-.5-1.6-1.6-.5 1.6-.5z" fill="#71B136" stroke="#71B136" strokeWidth="0.3" strokeLinejoin="round" opacity="0.45"/>
               </svg>
-              <span style={{color:'#71B136', fontSize:'13px', fontWeight:600}}>{tr('Workflow Builder', 'Workflow Builder')}</span>
-            </span>
+              <span style={{color:'#71B136', fontSize:'13px', fontWeight:600}}>{tr('WFBuilder', 'WFBuilder')}</span>
+            </a>
             <span style={{display:'inline-flex', alignItems:'center', background:'rgba(113,177,54,0.12)', border:'1px solid rgba(113,177,54,0.3)', borderRadius:'999px', padding:'5px 14px'}}>
               <svg width="38px" height="35px" viewBox="0 0 28 24" fill="none" style={{display:'inline-block', verticalAlign:'middle'}}>
                 <path d="M16 1.5l.9 3.2 3.2.9-3.2.9L16 9.7l-.9-3.2-3.2-.9 3.2-.9z" fill="#71B136" stroke="#71B136" strokeWidth="0.4" strokeLinejoin="round"/>
@@ -152,7 +155,7 @@ export default function HomeClient() {
           </div>
           <div className="hero-ctas">
             <Link href="/productos" className="btn-primary hero-cta-btn" style={{ fontSize: 16, padding: '16px 32px' }}>
-              {tr('Conocé nuestras soluciones', 'Explore our solutions')}
+              {tr('Conoce nuestras soluciones', 'Explore our solutions')}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
             </Link>
           </div>
@@ -173,6 +176,7 @@ export default function HomeClient() {
           </div>
         </div>
       </section>
+      <WfbuilderShowcase />
 
       {/* METRICS */}
       <section id="hero-metrics-row">
@@ -244,7 +248,7 @@ export default function HomeClient() {
         <div className="container">
           <div className="services-header">
             <span className="section-label fade-up">{tr('Capacidades', 'SERVICES')}</span>
-            <h2 className="section-title fade-up d1">{tr('Todo lo que necesitás', 'Everything you need')}<br />{tr('para tu Field Service', 'for your Field Service')}</h2>
+            <h2 className="section-title fade-up d1">{tr('Todo lo que necesitas', 'Everything you need')}<br />{tr('para tu Field Service', 'for your Field Service')}</h2>
             <p className="section-subtitle fade-up d2" style={{ margin: '0 auto' }}>{tr('Desde la implementación inicial hasta el soporte continuo, cubrimos todo el ciclo de vida de tu operación de campo.', 'From initial implementation to ongoing support, we cover the entire lifecycle of your field operation.')}</p>
           </div>
           <div className="services-grid">
@@ -281,8 +285,8 @@ export default function HomeClient() {
             <div className="pqc-card fade-up d1">
               <div className="pqc-icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /><line x1="12" y1="2" x2="12" y2="22" /></svg></div>
               <div className="pqc-card-title">{tr('Soluciones desarrolladas por nosotros', 'Solutions developed by us')}</div>
-              <p className="pqc-card-desc">{tr('FSMTool y Workflow Builder son aplicaciones propias que desarrollamos para potenciar Oracle Field Service Cloud. Ninguna otra consultora las tiene.', 'FSMTool and Workflow Builder are proprietary applications we developed to enhance Oracle Field Service Cloud. No other consultancy has them.')}</p>
-              <span className="pqc-badge">FSMTool · Workflow Builder</span>
+              <p className="pqc-card-desc">{tr('FSMTool y WFBuilder son aplicaciones propias que desarrollamos para potenciar Oracle Field Service Cloud. Ninguna otra consultora las tiene.', 'FSMTool and WFBuilder are proprietary applications we developed to enhance Oracle Field Service Cloud. No other consultancy has them.')}</p>
+              <span className="pqc-badge">FSMTool · WFBuilder</span>
             </div>
             <div className="pqc-card fade-up d2">
               <div className="pqc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6" /><path d="M8 14l-4 8h16l-4-8" /><line x1="12" y1="14" x2="12" y2="22" /></svg></div>
@@ -299,8 +303,8 @@ export default function HomeClient() {
           </div>
           <div className="pqc-sep" />
           <div className="pqc-cta fade-up">
-            <p className="pqc-cta-text">{tr('¿Querés conocer más sobre nuestra metodología y equipo?', 'Want to learn more about our methodology and team?')}</p>
-            <button className="btn-primary" onClick={() => scrollTo('metodologia')} style={{ fontSize: 16, padding: '14px 32px' }}>{tr('Conocé nuestro equipo →', 'Meet our team →')}</button>
+            <p className="pqc-cta-text">{tr('¿Quieres conocer más sobre nuestra metodología y equipo?', 'Want to learn more about our methodology and team?')}</p>
+            <button className="btn-primary" onClick={() => scrollTo('metodologia')} style={{ fontSize: 16, padding: '14px 32px' }}>{tr('Conoce nuestro equipo →', 'Meet our team →')}</button>
           </div>
         </div>
       </section>
@@ -329,6 +333,13 @@ export default function HomeClient() {
           @media (min-width: 769px) {
             .hero-partners-list { display: contents; }
             #clients-carousel { padding-bottom: 0 !important; }
+          }
+          .hero-pill-link { transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
+          .hero-pill-link:hover { background: rgba(113,177,54,0.22) !important; border-color: var(--accent) !important; transform: translateY(-1px); }
+          .hero-pill-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+          @media (prefers-reduced-motion: reduce) {
+            .hero-pill-link { transition: none; }
+            .hero-pill-link:hover { transform: none; }
           }
         `}</style>
         <div className="metodologia-wrapper" style={{width:'100%', background:'#F3F4F6', padding:'100px 40px', position:'relative', overflow:'hidden', overflowX:'auto'}}>
@@ -654,26 +665,26 @@ export default function HomeClient() {
             <div className="product-card fade-up d1" onClick={() => router.push('/productos/workflow-builder')} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && router.push('/productos/workflow-builder')}>
               <div>
                 <div className="product-badge"><div className="product-badge-dot" /><span>{tr('Solución propia impultada por IA', 'AI powered custom solution')}</span></div>
-                <div className="product-name">Workflow Builder</div>
-                <p className="product-desc">{tr('Constructor visual de flujos de trabajo para Oracle Field Service Cloud. Permite diseñar, testear y publicar workflows sin código, reduciendo el time-to-market de nuevos procesos. El Agente de IA te ayuda a crear y configurar workflows en lenguaje natural, sin escribir código.', 'Visual workflow builder for Oracle Field Service Cloud. Design, test and publish workflows without code, reducing the time-to-market for new processes. The AI Agent helps you create and configure workflows in natural language, without writing code.')}</p>
+                <div className="product-name">WFBuilder</div>
+                <p className="product-desc">{tr('Plataforma de orquestación para tu operación de campo. Describes en lenguaje natural lo que necesitas y el asistente de IA crea workflows y agentes que actúan ante cada evento, con aprobación y auditoría en cada cambio.', 'An orchestration platform for your field operation. Describe what you need in plain language and the AI assistant creates workflows and agents that act on every event, with approval and audit on every change.')}</p>
                 <div className="product-bullets">
-                  <div className="product-bullet">{tr('Orquestador de eventos de OFS (Event API) – Gestor de suscripciones', 'OFS Event Orchestrator (Event API) – Subscription Manager')}</div>
-                  <div className="product-bullet">{tr('Editor de workflow drag and drop para orquestar procesos', 'Drag and drop workflow editor to orchestrate processes')}</div>
-                  <div className="product-bullet">{tr('+40 APIs de OFS disponibles para ejecutar dentro de cada workflow', '+40 OFS APIs available to execute within each workflow')}</div>
-                  <div className="product-bullet">{tr('Agente de IA integrado para eficientizar procesos', 'Integrated AI agent to streamline processes')}</div>
-                  <div className="product-bullet">{tr('Integración con Slack, Teams, WhatsApp', 'Integration with Slack, Teams, WhatsApp')}</div>
+                  <div className="product-bullet">{tr('Asistente de IA que crea workflows, triggers y orquestaciones', 'AI assistant that builds workflows, triggers and orchestrations')}</div>
+                  <div className="product-bullet">{tr('Agentes de IA que vigilan la operación y actúan con permisos acotados', 'AI agents that watch the operation and act within set permissions')}</div>
+                  <div className="product-bullet">{tr('Editor visual con nodos de OFS, lógica, IA y canales', 'Visual editor with OFS, logic, AI and channel nodes')}</div>
+                  <div className="product-bullet">{tr('Integración con tus sistemas: APIs, bases de datos, Teams, WhatsApp y Slack', 'Integration with your systems: APIs, databases, Teams, WhatsApp and Slack')}</div>
+                  <div className="product-bullet">{tr('Aprobaciones, auditoría, versiones y permisos', 'Approvals, audit, versions and permissions')}</div>
                 </div>
                 <button className="product-cta">{tr('Conocer más', 'Learn more')} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg></button>
               </div>
               <div className="product-visual">
-                <Image src="/assets/WFBuilder01.png" alt="Workflow Builder" width={480} height={360} sizes="480px" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '20px' }} />
+                <WfbuilderCardAnim />
               </div>
             </div>
             <div className="product-card fade-up d2" onClick={() => router.push('/productos/fsmtool')} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && router.push('/productos/fsmtool')}>
               <div>
                 <div className="product-badge"><div className="product-badge-dot" /><span>{tr('Solución propia impultada por IA', 'AI powered custom solution')}</span></div>
                 <div className="product-name">FSMTool</div>
-                <p className="product-desc">{tr('Suite de herramientas avanzadas de administración para Oracle Field Service Cloud. Operaciones masivas, gestión de inventarios, actividades y recursos. Con IA integrada podés ejecutar operaciones masivas describiendo lo que necesitás en lenguaje natural.', 'Advanced administration suite for Oracle Field Service Cloud. Bulk operations, inventory management, activities and resources. With integrated AI you can execute bulk operations by describing what you need in natural language.')}</p>
+                <p className="product-desc">{tr('Suite de herramientas avanzadas de administración para Oracle Field Service Cloud. Operaciones masivas, gestión de inventarios, actividades y recursos. Con IA integrada puedes ejecutar operaciones masivas describiendo lo que necesitas en lenguaje natural.', 'Advanced administration suite for Oracle Field Service Cloud. Bulk operations, inventory management, activities and resources. With integrated AI you can execute bulk operations by describing what you need in natural language.')}</p>
                 <div className="product-bullets">
                   <div className="product-bullet">{tr('Gestión masiva de actividades y recursos', 'Bulk management of activities and resources')}</div>
                   <div className="product-bullet">{tr('Gestión completa de inventarios', 'Complete inventory management')}</div>
@@ -682,7 +693,7 @@ export default function HomeClient() {
                 <button className="product-cta">{tr('Conocer más', 'Learn more')} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg></button>
               </div>
               <div className="product-visual">
-                <Image src="/assets/fsmtool-home.png" alt="FSMTool" width={480} height={360} sizes="480px" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '20px' }} />
+                <FsmtoolCardAnim />
               </div>
             </div>
           </div>
